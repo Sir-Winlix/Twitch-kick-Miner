@@ -1,0 +1,131 @@
+<script lang="ts">
+	import type { Account, StreaksMode } from '$lib/api/types';
+	import { fieldKey, pointsTotal } from '$lib/account-panel';
+	import { pointsSupported } from '$lib/accounts';
+	import PointsMode from '$lib/components/PointsMode.svelte';
+	import { formatInt } from '$lib/format';
+	import { t } from '$lib/i18n/index.svelte';
+	import { getLive } from '$lib/live-context';
+	import { accountFresh, freshLine, freshTone } from '$lib/points';
+	import type { AccountActions } from './account-actions.svelte';
+	import SaveMark from './SaveMark.svelte';
+
+	/** Channel points: total balance, points mode picker, Streaks over drops (Twitch, drops + points), and a link to the channels on Points. */
+	let { act, a }: { act: AccountActions; a: Account } = $props();
+
+	const live = getLive();
+	let now = $state(Date.now());
+	$effect(() => {
+		const h = setInterval(() => (now = Date.now()), 30_000);
+		return () => clearInterval(h);
+	});
+
+	const total = $derived(pointsTotal(live.points, a.id));
+	const f = $derived(accountFresh(live.points, a.id));
+	const fresh = $derived(freshLine(f, now));
+	const err = $derived(act.note(a.id, 'points'));
+	const streaksErr = $derived(act.note(a.id, 'streaks'));
+	const PLATFORM = { twitch: 'Twitch', kick: 'Kick' } as const;
+	const STREAKS: { mode: StreaksMode; key: string }[] = [
+		{ mode: 'default', key: 'accounts.streaks_default' },
+		{ mode: 'on', key: 'accounts.streaks_on' },
+		{ mode: 'off', key: 'accounts.streaks_off' }
+	];
+</script>
+
+<section class="sec" aria-labelledby="pt-{a.id}">
+	<h4 class="sh" id="pt-{a.id}">{t('accounts.points_h')}</h4>
+	{#if pointsSupported(a)}
+		<div class="pt">
+			<div class="tot">
+				<span class="n mono" class:off={a.points_mode === 'off'}>{total === null ? '–' : formatInt(total)}</span>
+				<span class="u">{t('points.pts')}</span>
+			</div>
+			{#if fresh}<small class="fresh {freshTone(f)}">{fresh}</small>{/if}
+		</div>
+		<div class="mode">
+			<b>{t('accounts.points_mode')}<SaveMark mark={act.marks[fieldKey(a.id, 'points')]} /></b>
+			<PointsMode {a} onpick={(m) => act.setPointsMode(a, m)} />
+			<small>{t('accounts.points_sub')}</small>
+		</div>
+		{#if err}<p class="note bad" role="alert">{err.text}</p>{/if}
+		{#if a.platform === 'twitch' && a.points_mode === 'drops_points'}
+			<div class="opt">
+				<div class="lbl">
+					<b id="so-{a.id}"
+						>{t('accounts.streaks_over_drops')}<SaveMark mark={act.marks[fieldKey(a.id, 'streaks')]} /></b
+					>
+					<small>{t('accounts.streaks_over_drops_sub')}</small>
+				</div>
+				<div class="seg" role="group" aria-labelledby="so-{a.id}">
+					{#each STREAKS as c (c.mode)}
+						<button
+							type="button"
+							aria-pressed={a.streaks_over_drops === c.mode}
+							disabled={act.marks[fieldKey(a.id, 'streaks')] === 'wait'}
+							onclick={() => a.streaks_over_drops !== c.mode && act.setStreaksOverDrops(a, c.mode)}>{t(c.key)}</button
+						>
+					{/each}
+				</div>
+			</div>
+			{#if streaksErr}<p class="note bad" role="alert">{streaksErr.text}</p>{/if}
+		{/if}
+	{:else}
+		<p class="none">{t('points.unsupported', { platform: PLATFORM[a.platform] })}</p>
+	{/if}
+	<a class="lnk" href="/points"
+		>{t('accounts.points_link')}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+	>
+</section>
+
+<style>
+	.pt {
+		display: grid;
+		gap: 2px;
+	}
+	.tot {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+	}
+	.n {
+		font-size: 24px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+	.n.off {
+		color: var(--t2);
+	}
+	.u {
+		color: var(--t2);
+		font-size: 13px;
+	}
+	.fresh {
+		color: var(--t3);
+		font-size: 12.5px;
+	}
+	.fresh.stale {
+		color: var(--amber);
+	}
+	.fresh.failed {
+		color: var(--red);
+	}
+	.mode {
+		display: grid;
+		gap: 6px;
+		min-width: 0;
+	}
+	.mode b {
+		font-weight: 500;
+		font-size: 13.5px;
+	}
+	.mode small {
+		color: var(--t3);
+		font-size: 12px;
+	}
+	.none {
+		margin: 0;
+		font-size: 13px;
+		color: var(--t2);
+	}
+</style>

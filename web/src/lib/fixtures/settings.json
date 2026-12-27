@@ -1,0 +1,47 @@
+{
+	"language": "en",
+	"time_format": "24h",
+	"theme": "dark",
+	"timezone": "",
+	"zone_effective": "UTC",
+	"discord": {
+		"configured": true,
+		"webhook_hint": "...a1b2"
+	},
+	"telegram": {
+		"configured": false,
+		"token_hint": "",
+		"chat_id": ""
+	},
+	"webhook": {
+		"configured": false,
+		"url_hint": ""
+	},
+	"ntfy": {
+		"configured": false,
+		"url_hint": "",
+		"token_set": false
+	},
+	"notify": {
+		"claim": true,
+		"auth": true,
+		"errors": false,
+		"daily_summary": true,
+		"reward_codes": true
+	},
+	"update_auto": true,
+	"sleep": {
+		"enabled": false,
+		"start": "02:00",
+		"end": "08:00",
+		"jitter_min": 20
+	},
+	"sso": {
+		"enabled": false,
+		"name": "",
+		"issuer_host": "",
+		"allowed_emails": 0,
+		"allowed_groups": 0
+	},
+	"password_login_disabled": false
+}
