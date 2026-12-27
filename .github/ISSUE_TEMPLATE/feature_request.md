@@ -1,11 +1,11 @@
 ---
-name: Feature request
-about: Suggest a new platform, drop source, or miner improvement
+name: Solicitar una función
+about: Propón una plataforma, una fuente de drops o una mejora para el minero
 labels: enhancement
 ---
 
-**What are you trying to achieve**
+**¿Qué quieres conseguir?**
 
-**Proposed solution**
+**Solución propuesta**
 
-**Alternatives considered**
+**Alternativas que has considerado**

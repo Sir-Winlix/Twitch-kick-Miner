@@ -12,25 +12,25 @@ v2: SvelteKit static SPA (TypeScript) embedded in the Go binary; Go serves a JSO
 
 ## Users
 
-Public self-hosters who find GrubDrops on GitHub or Discord and run it on a NAS or VPS. They farm Twitch and Kick drops for games they choose. Usage is set and forget: they set it up once, then open it only when a notification says something is wrong or a drop was claimed.
+Public self-hosters who find Twitch & Kick Miner on GitHub or Discord and run it on a NAS or VPS. They farm Twitch and Kick drops for games they choose. Usage is set and forget: they set it up once, then open it only when a notification says something is wrong or a drop was claimed.
 
 ## Product Purpose
 
-GrubDrops watches Twitch and Kick streams on the user's accounts so watch-time drops accrue and get claimed without the user watching. Success is drops landing in the user's inventory with no attention needed. When they do open the app, it answers "is it working?" within seconds.
+Twitch & Kick Miner watches Twitch and Kick streams on the user's accounts so watch-time drops accrue and get claimed without the user watching. Success is drops landing in the user's inventory with no attention needed. When they do open the app, it answers "is it working?" within seconds.
 
 ## Positioning
 
 - Twitch and Kick in one daemon. Kick watch-time comes from real Chrome playback in on-demand sidecars.
 - Many accounts mined in parallel from one install.
 - Self-hosted: Docker plus a browser UI on the user's own server, not a desktop app.
-- Choose-your-games: the user picks games, GrubDrops mines only those and auto-claims.
+- Choose-your-games: the user picks games, Twitch & Kick Miner mines only those and auto-claims.
 
 ## Operating Context
 
 - Runs as a Docker container (image on ghcr.io); Kick sidecars start on demand over the Docker socket.
 - Notifications currently go to Discord (`GRUB_DISCORD_WEBHOOK`); Telegram is planned.
 - Twitch login is the TV-token flow; the Android device-code flow is blocked by Twitch.
-- Twitch campaign listing is limited, so discovery runs only for games the user chose.
+- Discover refreshes active and upcoming Twitch and Kick campaigns at startup and every 15 minutes. Twitch requires an Android-client account; Kick's campaign catalog is public.
 
 ## Capabilities and Constraints
 
@@ -42,9 +42,9 @@ GrubDrops watches Twitch and Kick streams on the user's accounts so watch-time d
 
 ## Brand Commitments
 
-- Name: GrubDrops.
-- Logo: the grub mascot, `assets/img/logo.png`. Keep it.
-- Purple is the brand accent and stays.
+- Name: Twitch & Kick Miner.
+- Logo: the dual-drop mark in `assets/img/twitch-kick-miner.svg`.
+- Purple and green represent Twitch and Kick in the brand palette.
 
 ## Evidence on Hand
 

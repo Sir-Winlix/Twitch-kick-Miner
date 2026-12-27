@@ -37,7 +37,7 @@ Durations use Go syntax: `90s`, `30m`, `6h`.
 On first start the miner creates `master.key` next to `miner.db` and reuses it
 after that. It encrypts the stored sessions, so back it up with the database.
 To keep the key outside `./data`, set `GRUB_MASTER_KEY` to the output of
-`docker run --rm ghcr.io/grubdrops/grubdrops:latest keygen`. The variable wins
+`docker run --rm ghcr.io/sir-winlix/twitch-kick-miner:latest keygen`. The variable wins
 over the file.
 
 ## JSON webhook

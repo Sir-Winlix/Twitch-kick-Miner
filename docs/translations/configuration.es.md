@@ -38,7 +38,7 @@ En el primer arranque el minero crea `master.key` junto a `miner.db` y lo
 reutiliza después. Cifra las sesiones guardadas, así que haz copia de seguridad
 junto con la base de datos. Para tener la clave fuera de `./data`, pon en
 `GRUB_MASTER_KEY` la salida de
-`docker run --rm ghcr.io/grubdrops/grubdrops:latest keygen`. La variable tiene
+`docker run --rm ghcr.io/sir-winlix/twitch-kick-miner:latest keygen`. La variable tiene
 prioridad sobre el archivo.
 
 ## Webhook JSON

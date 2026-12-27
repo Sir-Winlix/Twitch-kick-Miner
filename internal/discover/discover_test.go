@@ -91,6 +91,32 @@ func TestGet_SurvivesCancelledRequest(t *testing.T) {
 	assert.NoError(t, snap.Results["kick"].Err)
 }
 
+func TestRun_PerformsImmediateCampaignScan(t *testing.T) {
+	var n atomic.Int32
+	s := New(Source{
+		Platform: "kick",
+		Fetch:    counting(&n, []platform.Campaign{{ID: "active"}}, nil),
+		Timeout:  time.Second,
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		s.Run(ctx, time.Hour)
+		close(done)
+	}()
+	require.Eventually(t, func() bool { return n.Load() == 1 }, time.Second, 10*time.Millisecond)
+	camps, err := s.Campaigns(context.Background(), "kick")
+	require.NoError(t, err)
+	require.Len(t, camps, 1)
+	assert.Equal(t, "active", camps[0].ID)
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("Run did not stop after context cancellation")
+	}
+}
+
 func accounts(as ...gen.Account) Accounts {
 	return func(context.Context) ([]gen.Account, error) { return as, nil }
 }

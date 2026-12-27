@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../assets/img/logo.png" width="160" alt="GrubDrops">
+  <img src="../../assets/img/twitch-kick-miner.svg" width="160" alt="Twitch & Kick Miner">
 </p>
 
 <p align="center"><sub><a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>Español</strong></sub></p>
@@ -7,8 +7,8 @@
 <h3 align="center">Minero de drops de Twitch y Kick autoalojado.</h3>
 
 <p align="center">
-  <a href="https://github.com/grubdrops/grubdrops/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/grubdrops/grubdrops?label=release&color=2c2c2c&logo=github"></a>
-  <a href="https://github.com/grubdrops/grubdrops/pkgs/container/grubdrops"><img alt="ghcr.io image" src="https://img.shields.io/badge/ghcr.io-grubdrops-2496ED?logo=github"></a>
+  <a href="https://github.com/Sir-Winlix/Twitch-kick-Miner/releases"><img alt="Última versión" src="https://img.shields.io/github/v/release/Sir-Winlix/Twitch-kick-Miner?label=release&color=2c2c2c&logo=github"></a>
+  <a href="https://github.com/users/Sir-Winlix/packages/container/package/twitch-kick-miner"><img alt="Imagen de ghcr.io" src="https://img.shields.io/badge/ghcr.io-twitch--kick--miner-2496ED?logo=github"></a>
   <img alt="Twitch" src="https://img.shields.io/badge/Twitch-drops-9146FF?logo=twitch&logoColor=white">
   <img alt="Kick" src="https://img.shields.io/badge/Kick-drops-53FC18?logo=kick&logoColor=black">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  <img src="../screenshots/home.png" width="900" alt="Inicio de GrubDrops: qué mina cada cuenta y la cola A continuación de cada cuenta">
+  <img src="../screenshots/home.png" width="900" alt="Inicio de Twitch & Kick Miner: actividad de cada cuenta y su cola A continuación">
 </p>
 
-GrubDrops mira streams de Twitch y Kick de los juegos que eliges, acumula el
+Twitch & Kick Miner supervisa los streams de Twitch y Kick de los juegos que eliges, acumula el
 tiempo de visualización y reclama los drops, en varias cuentas a la vez.
 Funciona como un solo contenedor de Docker con interfaz web y guarda todo en un
 único archivo SQLite.
@@ -43,7 +43,7 @@ Funciona como un solo contenedor de Docker con interfaz web y guarda todo en un
 # compose.yml
 services:
   miner:
-    image: ghcr.io/grubdrops/grubdrops:latest
+    image: ghcr.io/sir-winlix/twitch-kick-miner:latest
     restart: unless-stopped
     ports: ["8080:8080"]
     environment:
@@ -73,7 +73,7 @@ Hay imágenes para `amd64` y `arm64`. En arm64 cada sidecar de Kick necesita uno
 
 Abre **Ajustes > Cuentas**, o usa el asistente de primer uso.
 
-- **Twitch, inicio de sesión Android (recomendado).** Inicia sesión en Twitch en la pestaña que abre GrubDrops. Llegarás a una URL como `https://www.twitch.tv/#access_token=XXX&scope=&token_type=bearer`. Pega la URL completa en GrubDrops. Descubrir necesita un inicio de sesión Android para listar campañas de Twitch.
+- **Twitch, inicio de sesión Android (recomendado).** Inicia sesión en Twitch en la pestaña que abre la aplicación. Llegarás a una URL como `https://www.twitch.tv/#access_token=XXX&scope=&token_type=bearer`. Pega la URL completa en la aplicación. Descubrir necesita un inicio de sesión Android para listar campañas de Twitch.
 - **Twitch, código de TV.** Abre el enlace que aparece e introduce el código.
 - **Kick.** Exporta las cookies de kick.com en formato Netscape con [Get cookies.txt LOCALLY](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) (Chrome, Edge, Brave) o [cookies.txt](https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/) (Firefox), y sube o pega el archivo. Vuelve a exportarlo cuando la sesión caduque.
 
@@ -103,9 +103,9 @@ falla.
 
 ## Apoyo
 
-Los errores y las ideas van a los [issues de GitHub](https://github.com/grubdrops/grubdrops/issues).
-Si GrubDrops te ahorra tiempo y quieres dar las gracias, puedes dejar una
-propina en [Ko-fi](https://ko-fi.com/ttik3r). Es opcional, y GrubDrops sigue
+Los errores y las ideas van a los [issues de GitHub](https://github.com/Sir-Winlix/Twitch-kick-Miner/issues).
+Si Twitch & Kick Miner te ahorra tiempo y quieres dar las gracias, puedes dejar una
+propina en [Ko-fi](https://ko-fi.com/ttik3r). Es opcional, y el programa sigue
 siendo gratis.
 
 ## Desarrollo
@@ -121,8 +121,8 @@ GRUB_DEV_API=http://127.0.0.1:18080 npm --prefix web run dev
 
 ## Créditos, licencia y uso
 
-Se apoya en lo que [DevilXD/TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) y [HyperBeats/KickDropsMiner](https://github.com/HyperBeats/KickDropsMiner) descubrieron sobre los drops de Twitch y Kick.
-Publicado bajo la [GNU AGPL v3.0](../../LICENSE). Si modificas GrubDrops y lo compartes, o lo ofreces como servicio a otros, debes publicar todo tu código fuente bajo la misma licencia. Las versiones hasta la v2.4.0 se publicaron bajo MIT ([LICENSE.MIT](../../LICENSE.MIT)).
+Este proyecto parte de [GrubDrops](https://github.com/grubdrops/grubdrops) y se apoya en el trabajo de [DevilXD/TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner) y [HyperBeats/KickDropsMiner](https://github.com/HyperBeats/KickDropsMiner) sobre los drops de Twitch y Kick.
+Publicado bajo la [GNU AGPL v3.0](../../LICENSE). Si modificas este proyecto y lo compartes, o lo ofreces como servicio a otras personas, debes publicar todo el código fuente bajo la misma licencia. Las versiones de GrubDrops hasta la v2.4.0 se publicaron bajo MIT ([LICENSE.MIT](../../LICENSE.MIT)).
 
 Úsalo en tus propias cuentas, dentro de las condiciones de cada plataforma y bajo tu responsabilidad.
 

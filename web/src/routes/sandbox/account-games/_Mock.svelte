@@ -68,7 +68,7 @@
 {/snippet}
 
 <div class="app">
-	<nav class="top"><b>GrubDrops</b><span>Home</span><span>Discover</span><span class="on">Games</span><span>Rewards</span><span>Settings</span></nav>
+	<nav class="top"><b>Twitch &amp; Kick Miner</b><span>Home</span><span>Discover</span><span class="on">Games</span><span>Rewards</span><span>Settings</span></nav>
 
 	{#if variant.id === 'a'}
 		<main class="page">

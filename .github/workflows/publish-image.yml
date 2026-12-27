@@ -1,0 +1,44 @@
+name: Publish container image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish Twitch & Kick Miner
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile.miner
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/sir-winlix/twitch-kick-miner:latest
+            ghcr.io/sir-winlix/twitch-kick-miner:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Sir-Winlix/Twitch-kick-Miner
+            org.opencontainers.image.title=Twitch & Kick Miner
+          build-args: |
+            VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

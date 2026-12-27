@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import logo from '../../../../assets/img/logo.png';
+	import logo from '../../../../assets/img/twitch-kick-miner.svg';
 	import type { UpdateInfo } from '$lib/api/types';
 	import { t } from '$lib/i18n/index.svelte';
 	import VersionPopover from './VersionPopover.svelte';
@@ -55,7 +55,7 @@
 			<VersionPopover current={version} {update} />
 			<a
 				class="gh"
-				href="https://github.com/grubdrops/grubdrops"
+				href="https://github.com/Sir-Winlix/Twitch-kick-Miner"
 				target="_blank"
 				rel="noreferrer"
 				aria-label={t('topbar.github')}

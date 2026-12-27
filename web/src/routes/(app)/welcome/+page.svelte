@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
-	import logo from '../../../../../assets/img/logo.png';
+	import logo from '../../../../../assets/img/twitch-kick-miner.svg';
 	import { api } from '$lib/app';
 	import type { Game, SearchHit } from '$lib/api/types';
 	import AddAccount from '$lib/components/AddAccount.svelte';

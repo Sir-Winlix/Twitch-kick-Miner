@@ -1,17 +1,20 @@
-# Release notes format
+# Formato de las notas de versión
 
-Never a paragraph wall. Lead with a one-line **highlight**, then group entries
-under these emoji section headers, in this order (omit empty sections):
+Evita los bloques largos de texto. Empieza con una **novedad destacada** de una
+sola línea y agrupa las entradas bajo estos encabezados con emoji, en este
+orden (omite las secciones vacías):
 
-- **🌱 Added** — new features
-- **⚙️ Changed** — behaviour / UX changes
-- **🐛 Fixed** — bug fixes
-- **🔥 Removed** — removed features, flags, or paths
+- **🌱 Añadido** — funciones nuevas
+- **⚙️ Cambiado** — cambios de comportamiento o de experiencia de uso
+- **🐛 Corregido** — correcciones de errores
+- **🔥 Eliminado** — funciones, opciones o rutas retiradas
 
-Bold the subject of each bullet; write what changed + why it matters in plain
-user-facing language, not commit-speak. The notes are a curated subset of
-`[Unreleased]`, not the raw changelog.
+Escribe en negrita el tema de cada punto. Explica qué cambió y por qué es útil,
+con lenguaje claro para los usuarios y no como un mensaje de commit. Las notas
+son una selección editorial de `[Unreleased]`, no una copia del registro de
+cambios completo.
 
-Release **title** = bare version only (e.g. `v1.2.5`). Release **notes** are
-humanized (run the humanizer skill): plain voice, **no em/en dashes**, but keep
-the emoji-section + bold-subject format above.
+El **título** de la versión debe contener solo el número (por ejemplo,
+`v1.2.5`). Las **notas** deben tener una redacción natural (usa la skill
+humanizer): lenguaje sencillo, **sin rayas em ni en**, y conserva el formato de
+secciones con emoji y tema en negrita.

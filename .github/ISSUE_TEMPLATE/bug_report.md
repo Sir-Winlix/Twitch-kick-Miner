@@ -1,25 +1,26 @@
 ---
-name: Bug report
-about: A drop won't mine, claim, or the miner is misbehaving
+name: Informar de un error
+about: Un drop no se mina o reclama, o el minero no funciona correctamente
 labels: bug
 ---
 
-**What happened**
+**¿Qué ocurrió?**
 
-**Expected**
+**¿Qué esperabas que ocurriera?**
 
-**Steps to reproduce**
+**Pasos para reproducirlo**
 1.
 
-**Environment**
-- Platform mined: Twitch / Kick
-- Login method: Twitch Android / Twitch TV code / Kick cookies.txt
-- GrubDrops version (Settings → Updates):
-- Deploy: Docker / `go run` / other
+**Entorno**
+- Plataforma: Twitch / Kick
+- Método de inicio de sesión: Twitch Android / código de TV de Twitch / `cookies.txt` de Kick
+- Versión de Twitch & Kick Miner (Ajustes → Actualizaciones):
+- Despliegue: Docker / `go run` / otro
 
-**Logs** (optional, if any)
+**Registros** (opcional)
 
-Use Download full log in Settings → Health, or `docker logs grubdrops`.
-Scrub any tokens/cookies before pasting.
+Usa «Descargar registro completo» en Ajustes → Estado o ejecuta
+`docker logs twitch-kick-miner`. Elimina cualquier token o cookie antes de
+compartirlos.
 ```
 ```

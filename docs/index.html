@@ -1,17 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GrubDrops — Self-hosted Twitch &amp; Kick drops miner</title>
-<meta name="description" content="Self-hosted Twitch and Kick drops miner. Multi-account, auto-claim, channel switching, web UI. AFK-farm timed drops on both platforms. Go + Docker.">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<title>Twitch &amp; Kick Miner — Minero autoalojado de drops de Twitch y Kick</title>
+<meta name="description" content="Minero autoalojado de drops de Twitch y Kick. Varias cuentas, reclamo automático y una interfaz web.">
+<link rel="icon" type="image/svg+xml" href="img/twitch-kick-miner.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="GrubDrops — Self-hosted Twitch & Kick drops miner">
-<meta property="og:description" content="Multi-account, auto-claim, channel switching, web UI. AFK-farm timed drops on Twitch and Kick.">
-<meta property="og:image" content="https://grubdrops.github.io/grubdrops/img/social-preview.png">
+<meta property="og:title" content="Twitch &amp; Kick Miner — Minero autoalojado de drops de Twitch y Kick">
+<meta property="og:description" content="Varias cuentas, reclamo automático y una interfaz web para Twitch y Kick.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://grubdrops.github.io/grubdrops/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -87,65 +85,65 @@
 <div class="wrap">
 
   <header>
-    <div class="brand"><img src="img/logo.png" alt="">GrubDrops</div>
+    <div class="brand"><img src="img/twitch-kick-miner.svg" alt="">Twitch &amp; Kick Miner</div>
   </header>
 
   <div class="hero">
-    <h1>Self-hosted <span class="tw">Twitch</span> &amp; <span class="kk">Kick</span><br>drops miner</h1>
-    <p class="lede">Set it once and forget it. GrubDrops banks the watch-time, auto-claims drops, and switches channels across multiple accounts. Web UI, one <code>docker compose up</code>.</p>
+    <h1>Minero autoalojado de <span class="tw">Twitch</span> y <span class="kk">Kick</span><br>drops</h1>
+    <p class="lede">Configúralo una vez y déjalo funcionar. Twitch &amp; Kick Miner acumula tiempo de visualización, reclama drops y cambia de canal en varias cuentas. Incluye una interfaz web.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/grubdrops/grubdrops">View on GitHub →</a>
-      <a class="btn ghost" href="https://github.com/grubdrops/grubdrops#run-it">Get started</a>
+      <a class="btn primary" href="https://github.com/Sir-Winlix/Twitch-kick-Miner">Ver proyecto en GitHub →</a>
+      <a class="btn ghost" href="https://github.com/Sir-Winlix/Twitch-kick-Miner#inicio-rápido">Empezar</a>
     </div>
     <div class="chips">
       <span class="chip">Go + Docker</span>
-      <span class="chip">SvelteKit web UI</span>
-      <span class="chip">runs on a Raspberry Pi</span>
-      <span class="chip">self-hosted</span>
+      <span class="chip">Interfaz web SvelteKit</span>
+      <span class="chip">Compatible con Raspberry Pi</span>
+      <span class="chip">Autoalojado</span>
     </div>
   </div>
 
   <div class="shots">
-    <img src="screenshots/home.png" alt="GrubDrops Home page: what each account is mining across Twitch and Kick">
+    <img src="screenshots/home.png" alt="Inicio de Twitch &amp; Kick Miner: actividad de minería de cada cuenta en Twitch y Kick">
     <div class="row2">
-      <img src="screenshots/games.png" alt="Games page: chosen games in priority order, with per-account game lists">
-      <img src="screenshots/rewards.png" alt="Inventory page: drops in progress per account and the Up next queue">
+      <img src="screenshots/games.png" alt="Página Juegos: juegos elegidos por orden de prioridad y listas por cuenta">
+      <img src="screenshots/rewards.png" alt="Inventario: drops en curso por cuenta y cola A continuación">
     </div>
   </div>
 
   <section>
-    <h2>What it does</h2>
+    <h2>Qué ofrece</h2>
     <div class="feat" style="margin-top:18px">
-      <div class="card"><h3>🎯 Chosen games</h3><p>It only mines the games you pick, in one global list in your priority order. Nothing else burns watch-time.</p></div>
-      <div class="card"><h3>🟣🟢 Twitch and Kick</h3><p>Several accounts on each platform, all tracked on one page.</p></div>
-      <div class="card"><h3>✅ Game-aware</h3><p>Confirms the stream is on the right game before crediting, so you never mine the wrong channel.</p></div>
-      <div class="card"><h3>🔒 Your credentials stay yours</h3><p>Twitch uses the official device-code login; Kick uses a session you export. No passwords sent anywhere.</p></div>
-      <div class="card"><h3>🔔 Discord notifications</h3><p>Per-event-type toggles for claims, auth, and discovery.</p></div>
-      <div class="card"><h3>🥧 Light enough for a Pi</h3><p>One Go binary and a SQLite file. arm64 images ship for Raspberry Pi.</p></div>
+      <div class="card"><h3>🎯 Elige tus juegos</h3><p>Solo mina los juegos que selecciones, en una lista global ordenada por prioridad. No consume tiempo de visualización en otros juegos.</p></div>
+      <div class="card"><h3>🟣🟢 Twitch y Kick</h3><p>Gestiona varias cuentas de cada plataforma desde una sola página.</p></div>
+      <div class="card"><h3>✅ Comprueba el juego</h3><p>Verifica que el stream esté en el juego correcto antes de acumular tiempo, para evitar minar en el canal equivocado.</p></div>
+      <div class="card"><h3>🔒 Tus credenciales son tuyas</h3><p>Twitch admite el inicio de sesión Android o con código de TV; Kick utiliza una sesión exportada. No se envían contraseñas.</p></div>
+      <div class="card"><h3>🔔 Notificaciones</h3><p>Recibe avisos mediante Discord, Telegram, ntfy o webhook JSON.</p></div>
+      <div class="card"><h3>🥧 Ligero y compatible con Raspberry Pi</h3><p>Un binario de Go y una base de datos SQLite. Hay imágenes para arm64.</p></div>
     </div>
   </section>
 
   <section>
-    <h2>Run it</h2>
-    <p class="sub">Published image, single compose file. Start it, open <code>http://localhost:8080</code> and create the admin login.</p>
+    <h2>Cómo ejecutarlo</h2>
+    <p class="sub">Inicia el contenedor, abre <code>http://localhost:8080</code> y crea las credenciales de administrador.</p>
     <pre>services:
   miner:
-    image: ghcr.io/grubdrops/grubdrops:latest
+    image: ghcr.io/sir-winlix/twitch-kick-miner:latest
     restart: unless-stopped
     ports: ["8080:8080"]
     environment:
-      GRUB_SECURE_COOKIES: "0"   # 1 behind HTTPS
+      GRUB_SECURE_COOKIES: "0"   # Usa 1 si accedes mediante HTTPS
       TZ: Europe/London
     volumes:
       - ./data:/data
-      - /var/run/docker.sock:/var/run/docker.sock   # Kick only</pre>
+      - /var/run/docker.sock:/var/run/docker.sock   # Solo para Kick</pre>
     <pre>mkdir -p data &amp;&amp; sudo chown 65532:65532 data
 docker compose up -d</pre>
   </section>
 
   <footer>
-    Open source, AGPL-3.0. <a href="https://github.com/grubdrops/grubdrops">github.com/grubdrops/grubdrops</a><br>
-    Stay within each platform's ToS, on your own accounts, at your own risk.
+    Código abierto bajo AGPL-3.0. <a href="https://github.com/Sir-Winlix/Twitch-kick-Miner">Ver repositorio en GitHub</a><br>
+    Usa tus propias cuentas y respeta las condiciones de cada plataforma. El uso es bajo tu responsabilidad.
   </footer>
 
 </div>

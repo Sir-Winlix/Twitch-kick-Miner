@@ -37,6 +37,13 @@ dist/
 internal/web/dist/*
 !internal/web/dist/.gitkeep
 
+# Windows portable launcher
+/env/
+/windows/dist/
+/windows/build/
+/build/
+*.spec.backup
+
 web/node_modules/
 web/.svelte-kit/
 web/.shots/

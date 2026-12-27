@@ -1,6 +1,6 @@
 services:
   miner:
-    image: ghcr.io/grubdrops/grubdrops:latest
+    image: ghcr.io/sir-winlix/twitch-kick-miner:latest
     build:
       context: ..
       dockerfile: deploy/Dockerfile.miner
@@ -11,7 +11,7 @@ services:
       # Optional. Unset, the miner creates /data/master.key on first start and
       # reuses it. Set it to keep the key outside the data folder; it must be an
       # age X25519 identity (AGE-SECRET-KEY-1...) from:
-      #   docker run --rm ghcr.io/grubdrops/grubdrops:latest keygen
+      #   docker run --rm ghcr.io/sir-winlix/twitch-kick-miner:latest keygen
       GRUB_MASTER_KEY: ${GRUB_MASTER_KEY:-}
       GRUB_DB_PATH: /data/miner.db
       GRUB_HTTP_ADDR: 0.0.0.0:8080

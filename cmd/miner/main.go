@@ -456,6 +456,7 @@ func run(ctx context.Context) error {
 		discover.Source{Platform: "kick", Timeout: 30 * time.Second,
 			Fetch: discover.KickFetcher(q.ListAllAccounts, sessions.Get, kickBackend.Catalog)},
 	)
+	bg.Go(func() { discoverSvc.Run(ctx, discover.DefaultTTL) })
 
 	collector := collect.New(db, q)
 	collector.Loc = displayZone.Location
@@ -588,7 +589,7 @@ func run(ctx context.Context) error {
 		if proxyTransport != nil {
 			updateClient.Transport = proxyTransport
 		}
-		updateChecker = update.NewChecker(updateClient, "grubdrops/grubdrops", settingsStore)
+		updateChecker = update.NewChecker(updateClient, "Sir-Winlix/Twitch-kick-Miner", settingsStore)
 		updateInterval := parseDuration(os.Getenv("GRUB_UPDATE_INTERVAL"), time.Hour)
 		bg.Go(func() { updateChecker.Run(ctx, updateInterval) })
 		updateStatus = updateChecker.Status

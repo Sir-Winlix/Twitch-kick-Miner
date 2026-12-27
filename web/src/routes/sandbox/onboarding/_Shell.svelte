@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import logo from '../../../../../assets/img/logo.png';
+	import logo from '../../../../../assets/img/twitch-kick-miner.svg';
 	import { t } from '$lib/i18n/index.svelte';
 	import { fake } from './_variants';
 	import './_ob.css';

@@ -1,15 +1,15 @@
-<!-- Pull requests go to `next`, not `master` (see CONTRIBUTING.md). Keep "Allow edits by maintainers" ticked. -->
-<!-- Briefly describe what this PR changes and why. -->
+<!-- Las solicitudes de cambios van a `main` (consulta CONTRIBUTING.md). Deja marcada la opción "Allow edits by maintainers". -->
+<!-- Describe brevemente qué cambia esta solicitud y por qué. -->
 
-## What
+## Qué
 
-## Why
+## Por qué
 
-## Checklist
-- [ ] `go build ./...`, `go vet ./...`, `go test ./...` pass
-- [ ] `gofmt -l .` is clean
-- [ ] UI changes: `npm --prefix web run check` and `npm --prefix web test` pass, and styles use the tokens in `docs/DESIGN.md`
-- [ ] New user-facing strings are in every file under `internal/i18n/locales/`
-- [ ] Entry added to `docs/CHANGELOG.md` under `[Unreleased]`
-- [ ] Watch-time or claim changes: verified against a live drop
-- [ ] No secrets / personal infra added
+## Lista de comprobación
+- [ ] Se completan `go build ./...`, `go vet ./...` y `go test ./...`
+- [ ] `gofmt -l .` no muestra archivos pendientes de formato
+- [ ] Si hay cambios en la interfaz: se completan `npm --prefix web run check` y `npm --prefix web test`, y los estilos usan los tokens de `docs/DESIGN.md`
+- [ ] Las nuevas cadenas visibles para el usuario están en todos los archivos de `internal/i18n/locales/`
+- [ ] Se añade una entrada en `docs/CHANGELOG.md`, bajo `[Unreleased]`
+- [ ] Si cambió el tiempo de visualización o el reclamo: se verificó con un drop activo
+- [ ] No se añadieron secretos ni infraestructura personal

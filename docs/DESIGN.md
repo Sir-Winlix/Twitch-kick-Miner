@@ -1,15 +1,17 @@
-# GrubDrops UI Design
+# Diseño de la interfaz de Twitch & Kick Miner
 
-Reference for the visual primitives of the SvelteKit UI in `web/`. Tokens live
-in `web/src/app.css`; each component and page keeps its own CSS in a `<style>`
-block. Reference tokens, never hard-coded colors.
+Referencia de los elementos visuales de la interfaz SvelteKit en `web/`. Los
+tokens están en `web/src/app.css`; cada componente y página mantiene su CSS en
+un bloque `<style>`. Usa los tokens de referencia, nunca colores escritos
+directamente.
 
-## Themes
+## Temas
 
-Dark is the default (`:root`). Light is `:root[data-theme='light']`. The
-`theme` setting (Settings → General) sets `data-theme` on `<html>`.
+El tema oscuro es el predeterminado (`:root`). El tema claro usa
+`:root[data-theme='light']`. La opción `theme` (Ajustes → General) establece
+`data-theme` en `<html>`.
 
-| Token | Dark | Light |
+| Token | Oscuro | Claro |
 |---|---|---|
 | `--bg` | `#0d1117` | `#ffffff` |
 | `--surface` / `--surface-2` / `--surface-3` | `#161b22` / `#1c2129` / `#262c36` | `#f6f8fa` / `#eaeef2` / `#d0d7de` |
@@ -17,67 +19,73 @@ Dark is the default (`:root`). Light is `:root[data-theme='light']`. The
 | `--text` / `--muted` / `--dim` | `#e6edf3` / `#8b949e` / `#6e7681` | `#1f2328` / `#59636e` / `#6e7781` |
 | `--accent` / `--accent-strong` | `#a371f7` / `#8957e5` | `#8250df` / `#6639ba` |
 
-Status colors: `--green`, `--amber`, `--red`, `--blue`, each with a `-soft`
-tint for backgrounds. Platform colors: `--twitch` (`#9146ff`) and `--kick`
-(`#53fc18`), the same in both themes. `--art-bg` fills box art that has not
-loaded. `--t2` and `--t3` are secondary text steps.
+Colores de estado: `--green`, `--amber`, `--red`, `--blue`; cada uno tiene un
+tono `-soft` para fondos. Colores de las plataformas: `--twitch` (`#9146ff`) y
+`--kick` (`#53fc18`), iguales en ambos temas. `--art-bg` rellena el arte de
+juego que aún no se ha cargado. `--t2` y `--t3` son niveles secundarios de texto.
 
-## Type and shape
+## Tipografía y formas
 
-- Body: `--font`, `Inter, system-ui, -apple-system, "Segoe UI", sans-serif`,
+- Texto general: `--font`, `Inter, system-ui, -apple-system, "Segoe UI", sans-serif`,
   14px / 1.5.
-- Numbers, ids, commands and log lines: `--mono`, `"JetBrains Mono",
-  ui-monospace, SFMono-Regular, Menlo, monospace`.
-- No web fonts load; both stacks resolve to installed fonts.
-- Corner radius `--radius` (8px); game cards use 10px.
-- Icons come from `Icon.svelte`; platform badges from `PlatformMark.svelte`.
+- Números, identificadores, comandos y líneas de registro: `--mono`,
+  `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`.
+- No se cargan fuentes web; ambas pilas usan fuentes instaladas.
+- El radio de esquina es `--radius` (8px); las tarjetas de juego usan 10px.
+- Los iconos proceden de `Icon.svelte`; las insignias de plataforma, de
+  `PlatformMark.svelte`.
 
-## Layout
+## Diseño
 
-- Top bar 52px high, content container max width 1160px.
-- Breakpoints: 960px (Home collapses its columns), 720px (top bar, Home,
-  Games, Discover, Rewards and Settings go single column), 420px (top bar and Settings
-  tighten).
-- Pages render a `PageHead` (title, optional timestamp and status, actions in
-  its snippet) above their sections.
+- La barra superior mide 52px; el contenedor de contenido tiene un ancho máximo
+  de 1160px.
+- Puntos de ruptura: 960px (Inicio apila sus columnas), 720px (la barra y las
+  páginas Inicio, Juegos, Descubrir, Recompensas y Ajustes pasan a una sola
+  columna) y 420px (se compactan la barra y Ajustes).
+- Las páginas muestran un `PageHead` (título, marca de tiempo y estado
+  opcionales, y acciones en su fragmento) antes de sus secciones.
 
-## Pages
+## Páginas
 
-Routes under `web/src/routes/`:
+Rutas bajo `web/src/routes/`:
 
-- `(app)`: Home, Games (`games/`), Discover (`discover/`), Rewards
-  (`rewards/`), Settings
-  (`settings/`) with sections General, Accounts, Notifications, Updates and
-  Health, each its own component. `welcome/` is the first-run wizard (add one or
-  more accounts, pick games; Start mining goes Home), full screen without the top bar.
-  Home sends a first run with no accounts there.
-- `(auth)`: Login (`login/`) and first-run Setup (`setup/`): a centered card
-  with the host below it, styled by `auth.css`. Password first, then SSO
-  under an "or" rule when OIDC is on.
+- `(app)`: Inicio, Juegos (`games/`), Descubrir (`discover/`), Recompensas
+  (`rewards/`) y Ajustes (`settings/`), con secciones General, Cuentas,
+  Notificaciones, Actualizaciones y Estado, cada una en su propio componente.
+  `welcome/` es el asistente de primer inicio (añade una o más cuentas, elige
+  juegos; «Empezar a minar» lleva a Inicio), a pantalla completa y sin la barra
+  superior. Si un usuario nuevo no tiene cuentas, Inicio lo envía al asistente.
+- `(auth)`: Inicio de sesión (`login/`) y configuración inicial (`setup/`): una
+  tarjeta centrada con el host debajo, con estilos de `auth.css`. Primero se
+  ofrece la contraseña y, si OIDC está habilitado, SSO bajo una opción «o».
 
-## Components
+## Componentes
 
-In `web/src/lib/components/`:
+En `web/src/lib/components/`:
 
-| Component | Use |
+| Componente | Uso |
 |---|---|
-| `TopBar` | Brand, page links, version and update indicator. |
-| `VersionPopover` | Current version and release notes, opened from the top bar. |
-| `PageHead` | Page title row. |
-| `GameCard` | One game on Home: platform, progress, state, last scan. |
-| `UpNext` | An account's queued drops. |
-| `BoxArt` | Game art with a placeholder, sizes `lg` and `sm`. |
-| `PlatformMark` | Twitch or Kick mark, sizes `md` and `sm`. |
-| `Icon` | Inline SVG icons by name. |
-| `CopyCommand` | A command with a copy button. |
-| `AccountFlow` | Add or re-login one account: Twitch Android paste, Twitch TV code, Kick cookies.txt. Used by Settings > Accounts and the first-run wizard. |
+| `TopBar` | Marca, enlaces a las páginas, versión e indicador de actualización. |
+| `VersionPopover` | Versión actual y notas de la versión; se abre desde la barra superior. |
+| `PageHead` | Fila del título de página. |
+| `GameCard` | Juego en Inicio: plataforma, progreso, estado y último análisis. |
+| `UpNext` | Drops en cola de una cuenta. |
+| `BoxArt` | Imagen del juego con marcador de posición, tamaños `lg` y `sm`. |
+| `PlatformMark` | Marca de Twitch o Kick, tamaños `md` y `sm`. |
+| `Icon` | Iconos SVG integrados, por nombre. |
+| `CopyCommand` | Comando con botón para copiar. |
+| `AccountFlow` | Añadir una cuenta o volver a iniciar sesión: pegar el token Android de Twitch, usar el código de TV de Twitch o importar `cookies.txt` de Kick. Lo utilizan Ajustes > Cuentas y el asistente inicial. |
 
-## Rules
+## Reglas
 
-- Every user-facing string goes through `t()`/`tn()`. Server strings (game
-  names, drop titles, log messages, release notes) render as text; `{@html}`
-  is never used.
-- Copy states facts ("Last scan 41 s ago"). No filler lines.
-- Status is a token color plus a text label, never color alone.
-- Svelte 5 runes only (`$state`, `$derived`, `$effect`, `$props`).
-- A new primitive goes into `app.css` or a component, then into this file.
+- Todo texto visible para el usuario debe pasar por `t()`/`tn()`. Las cadenas del
+  servidor (nombres de juegos, títulos de drops, mensajes de registro y notas de
+  versión) se muestran como texto; nunca se usa `{@html}`.
+- Los textos deben comunicar hechos («Último análisis: hace 41 s»). No añadas
+  frases de relleno.
+- El estado se indica mediante un color de token y una etiqueta de texto, nunca
+  solo con el color.
+- Usa únicamente las runas de Svelte 5 (`$state`, `$derived`, `$effect`,
+  `$props`).
+- Añade cada nuevo elemento básico a `app.css` o a un componente y documéntalo
+  después en este archivo.

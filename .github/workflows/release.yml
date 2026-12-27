@@ -1,4 +1,4 @@
-name: Release images
+name: Build and publish releases
 
 on:
   push:
@@ -19,7 +19,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 env:
@@ -43,13 +43,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # `key` (miner/browser) names the digest artifacts. It must NOT be a
-        # prefix of another key — "grubdrops" is a prefix of "grubdrops-browser",
-        # so using the image name would make the merge's `digest-grubdrops-*`
-        # pattern also match the browser artifacts.
+        # `key` names the digest artifacts; keep it distinct from the browser
+        # key so the merge job cannot pick up browser image artifacts.
         include:
-          - { image: grubdrops,         key: miner,   dockerfile: deploy/Dockerfile.miner,   platform: linux/amd64, runner: ubuntu-latest,   arch: amd64 }
-          - { image: grubdrops,         key: miner,   dockerfile: deploy/Dockerfile.miner,   platform: linux/arm64, runner: ubuntu-24.04-arm, arch: arm64 }
+          - { image: twitch-kick-miner, key: miner,   dockerfile: deploy/Dockerfile.miner,   platform: linux/amd64, runner: ubuntu-latest,   arch: amd64 }
+          - { image: twitch-kick-miner, key: miner,   dockerfile: deploy/Dockerfile.miner,   platform: linux/arm64, runner: ubuntu-24.04-arm, arch: arm64 }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
@@ -72,7 +70,10 @@ jobs:
           # The miner reads it via -ldflags so Settings shows the running tag.
           build-args: |
             VERSION=${{ github.ref_name }}
-          outputs: type=image,name=ghcr.io/grubdrops/${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=ghcr.io/sir-winlix/${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
+          labels: |
+            org.opencontainers.image.source=https://github.com/Sir-Winlix/Twitch-kick-Miner
+            org.opencontainers.image.title=Twitch & Kick Miner
           # Cache scoped per image+arch so an amd64 change doesn't bust the arm64
           # cache (and vice-versa).
           cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
@@ -98,7 +99,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { image: grubdrops,         key: miner }
+          - { image: twitch-kick-miner, key: miner }
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -118,12 +119,57 @@ jobs:
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/grubdrops/${{ matrix.image }}:${{ github.ref_name }} \
-            -t ghcr.io/grubdrops/${{ matrix.image }}:latest \
-            $(printf 'ghcr.io/grubdrops/${{ matrix.image }}@sha256:%s ' *)
+            -t ghcr.io/sir-winlix/${{ matrix.image }}:${{ github.ref_name }} \
+            -t ghcr.io/sir-winlix/${{ matrix.image }}:latest \
+            $(printf 'ghcr.io/sir-winlix/${{ matrix.image }}@sha256:%s ' *)
 
       - name: Inspect
-        run: docker buildx imagetools inspect ghcr.io/grubdrops/${{ matrix.image }}:${{ github.ref_name }}
+        run: docker buildx imagetools inspect ghcr.io/sir-winlix/${{ matrix.image }}:${{ github.ref_name }}
+
+  windows:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: merge
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build portable launcher
+        run: |
+          python -m PyInstaller --noconfirm --clean windows_launcher.spec
+          Copy-Item README.windows.md dist\LEEME.txt
+          Copy-Item LICENSE dist\LICENSE.txt
+          Compress-Archive -Path dist\Twitch-Kick-Miner.exe,dist\LEEME.txt,dist\LICENSE.txt `
+            -DestinationPath dist\Twitch-Kick-Miner-Portable.zip -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Twitch-Kick-Miner-Windows
+          path: |
+            dist/Twitch-Kick-Miner.exe
+            dist/Twitch-Kick-Miner-Portable.zip
+          if-no-files-found: error
+
+      - name: Publish Windows release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Twitch & Kick Miner ${{ github.ref_name }}
+          files: |
+            dist/Twitch-Kick-Miner.exe
+            dist/Twitch-Kick-Miner-Portable.zip
+          body: |
+            Primera versión portable de Twitch & Kick Miner para Windows.
+
+            Descarga `Twitch-Kick-Miner.exe` para usar el lanzador directamente,
+            o `Twitch-Kick-Miner-Portable.zip` si también quieres el manual y la
+            licencia. Requiere Docker Desktop para ejecutar el minero.
 
   # Decides whether grubdrops-browser needs a rebuild for $TAG.
   #   build  when forced (workflow_dispatch force_browser), when there is no

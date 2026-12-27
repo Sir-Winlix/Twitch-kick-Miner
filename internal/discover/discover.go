@@ -116,6 +116,27 @@ func (s *Service) NextRefresh() time.Time {
 	return cur.FetchedAt.Add(s.MinRefresh)
 }
 
+// Run refreshes the campaign catalog periodically while ctx remains active.
+// It performs an immediate scan at startup, then uses the cache refresh path
+// on every interval so active and upcoming campaigns are ready before the
+// Discover page is opened.
+func (s *Service) Run(ctx context.Context, interval time.Duration) {
+	if interval <= 0 {
+		interval = DefaultTTL
+	}
+	s.Get(ctx, false)
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			s.Get(context.WithoutCancel(ctx), true)
+		}
+	}
+}
+
 // Campaigns returns one platform's campaigns from the cached snapshot,
 // fetching as Get does when it is missing or stale. The slice is shared with
 // every other reader: callers copy before they change anything in it.

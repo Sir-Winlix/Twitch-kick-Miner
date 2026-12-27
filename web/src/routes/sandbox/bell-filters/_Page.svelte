@@ -44,7 +44,7 @@
 
 {#snippet bar()}
 	<div class="topbar">
-		<span class="brand">GrubDrops</span>
+		<span class="brand">Twitch &amp; Kick Miner</span>
 		<span class="bell" aria-hidden="true">
 			<Icon name="bell" size={17} />
 			<span class="badge" class:urgent>{badgeText(unread)}</span>
