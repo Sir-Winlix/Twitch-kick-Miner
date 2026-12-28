@@ -243,3 +243,29 @@ func TestCampaigns_ServesCachedPlatform(t *testing.T) {
 	assert.Error(t, err)
 	assert.Empty(t, camps)
 }
+
+func TestRun_CallsOnRefreshWithEachSnapshot(t *testing.T) {
+	var n atomic.Int32
+	s := New(Source{Platform: "kick", Fetch: counting(&n, []platform.Campaign{{ID: "a"}}, nil), Timeout: time.Second})
+	ctx, cancel := context.WithCancel(context.Background())
+	got := make(chan Snapshot, 1)
+	s.OnRefresh = func(snap Snapshot) {
+		select {
+		case got <- snap:
+		default:
+		}
+	}
+	done := make(chan struct{})
+	go func() {
+		s.Run(ctx, time.Hour)
+		close(done)
+	}()
+	select {
+	case snap := <-got:
+		assert.Len(t, snap.Results["kick"].Campaigns, 1)
+	case <-time.After(time.Second):
+		t.Fatal("OnRefresh was not called")
+	}
+	cancel()
+	<-done
+}

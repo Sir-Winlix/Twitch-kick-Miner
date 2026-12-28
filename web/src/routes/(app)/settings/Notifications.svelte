@@ -5,8 +5,9 @@
 	import type { Settings, SettingsPatch } from '$lib/api/types';
 	import { typed, type Autosave } from '$lib/autosave';
 	import { t } from '$lib/i18n/index.svelte';
-	import { isAvatarURL, isDiscordWebhook, isMentionID, isTelegramChat, isTelegramToken } from '$lib/settings';
+	import { isAvatarURL, isDiscordWebhook, isMentionID, isTelegramChat, isTelegramToken, isWhatsAppAPIKey, isWhatsAppPhone } from '$lib/settings';
 	import Icon from '$lib/components/Icon.svelte';
+	import NewPill from '$lib/components/NewPill.svelte';
 	import NotifyService from './NotifyService.svelte';
 	import SectionHead from './SectionHead.svelte';
 
@@ -189,6 +190,112 @@
 		}
 	}
 
+	// WhatsApp through CallMeBot: phone and API key. The key is never sent back.
+	let waEditing = $state(false);
+	let waPhone = $state('');
+	let waKey = $state('');
+	let waBusy = false;
+	let waPhoneBad = $state(false);
+	let waKeyBad = $state(false);
+	let waTesting = $state(false);
+	let waFeedback = $state<{ ok: boolean; text: string } | null>(null);
+	let waInput: HTMLInputElement | undefined = $state();
+
+	// A new phone number needs a new key; blank keeps the saved one only for the same number.
+	const waCanSave = $derived(
+		waPhone.trim() !== '' &&
+			(waKey.trim() !== '' || (s.whatsapp.configured && waPhone.trim() === s.whatsapp.phone))
+	);
+
+	async function waCommit(): Promise<boolean> {
+		const phone = waPhone.trim();
+		const key = waKey.trim();
+		if (waBusy || !waCanSave) {
+			waKeyBad = phone !== s.whatsapp.phone && key === '';
+			return false;
+		}
+		waPhoneBad = !isWhatsAppPhone(phone);
+		waKeyBad = key !== '' && !isWhatsAppAPIKey(key);
+		if (waPhoneBad || waKeyBad) return false;
+		waBusy = true;
+		const ok = await save('whatsapp', key ? { whatsapp_phone: phone, whatsapp_apikey: key } : { whatsapp_phone: phone });
+		waBusy = false;
+		if (ok) {
+			waKey = '';
+			waEditing = false;
+			waFeedback = null;
+		}
+		return ok;
+	}
+	function waValid(): boolean {
+		const phone = waPhone.trim();
+		const key = waKey.trim();
+		return (
+			isWhatsAppPhone(phone) &&
+			(key === '' ? s.whatsapp.configured && phone === s.whatsapp.phone : isWhatsAppAPIKey(key))
+		);
+	}
+	const waCommitNow = (): Promise<boolean> => auto.now('whatsapp', waCommit, waValid);
+
+	function waEdit(e: Event): void {
+		waPhoneBad = false;
+		waKeyBad = false;
+		if (typed(e as InputEvent)) auto.edit('whatsapp', waCommit, waValid);
+	}
+
+	function waCancel(): void {
+		auto.drop('whatsapp');
+		waPhone = '';
+		waKey = '';
+		waPhoneBad = false;
+		waKeyBad = false;
+		waEditing = false;
+	}
+
+	function waOpen(): void {
+		waEditing = true;
+		waPhone = s.whatsapp.phone;
+		waKey = '';
+		waFeedback = null;
+		queueMicrotask(() => waInput?.focus());
+	}
+
+	function waKeyDown(e: KeyboardEvent): void {
+		if (e.key === 'Enter' && e.isTrusted) void waCommitNow();
+		else if (e.key === 'Escape') waCancel();
+	}
+
+	async function waDisconnect(): Promise<void> {
+		auto.drop('whatsapp');
+		if (await save('whatsapp', { whatsapp_phone: '', whatsapp_apikey: '' })) {
+			waEditing = false;
+			waPhone = '';
+			waKey = '';
+		}
+	}
+
+	async function waSendTest(): Promise<void> {
+		waTesting = true;
+		waFeedback = null;
+		try {
+			await api.notifyTest('whatsapp');
+			waFeedback = { ok: true, text: t('settings.test_ok_whatsapp') };
+		} catch (e) {
+			const code = e instanceof ApiError ? e.status : 0;
+			waFeedback = {
+				ok: false,
+				text:
+					code === 502
+						? t('settings.test_rejected_whatsapp')
+						: code === 400
+							? t('settings.test_no_whatsapp')
+							: t('settings.test_failed')
+			};
+		} finally {
+			waTesting = false;
+		}
+	}
+
 	// The services in NotifyService test the same way; the last result shows.
 	const URL_SERVICES = ['ntfy', 'webhook'] as const;
 	const urlServiceName = (id: (typeof URL_SERVICES)[number]): string => (id === 'ntfy' ? t('settings.ntfy') : t('settings.json_webhook'));
@@ -209,11 +316,14 @@
 			urlTesting = false;
 		}
 	}
-	const anyService = $derived(s.discord.configured || s.telegram.configured || URL_SERVICES.some((id) => s[id].configured));
+	const anyService = $derived(
+		s.discord.configured || s.telegram.configured || s.whatsapp.configured || URL_SERVICES.some((id) => s[id].configured)
+	);
 
 	/** Every event, each with a dot in the colour of what it reports. */
 	const EVENTS = [
 		{ key: 'claim', title: 'settings.n_claim', sub: 'settings.n_claim_sub', tone: 'ok' },
+		{ key: 'campaign', title: 'settings.n_campaign', sub: 'settings.n_campaign_sub', tone: 'info' },
 		{ key: 'auth', title: 'settings.n_auth', sub: 'settings.n_auth_sub', tone: 'warn' },
 		{ key: 'errors', title: 'settings.n_errors', sub: 'settings.n_errors_sub', tone: 'bad' },
 		{ key: 'daily_summary', title: 'settings.n_daily', sub: 'settings.n_daily_sub', tone: 'info' },
@@ -282,6 +392,7 @@
 		{#snippet chips()}
 			{#if s.discord.configured}<span class="chip ok">{t('settings.chip_on', { name: t('settings.discord') })}</span>{/if}
 			{#if s.telegram.configured}<span class="chip ok">{t('settings.chip_on', { name: t('settings.telegram') })}</span>{/if}
+			{#if s.whatsapp.configured}<span class="chip ok">{t('settings.chip_on', { name: t('settings.whatsapp') })}</span>{/if}
 			{#if s.ntfy.configured}<span class="chip ok">{t('settings.chip_on', { name: t('settings.ntfy') })}</span>{/if}
 			{#if s.webhook.configured}<span class="chip ok">{t('settings.chip_on', { name: t('settings.json_webhook') })}</span>{/if}
 		{/snippet}
@@ -411,6 +522,83 @@
 			{#if tgChatBad}<span class="feedback bad" role="alert">{t('settings.chat_invalid')}</span>{/if}
 			{#if errs.telegram}<span class="feedback bad">{t('settings.save_failed')}</span>{/if}
 		</div>
+		<div class="card-body">
+			<div class="title">
+				<span class="brand whatsapp" aria-hidden="true"><Icon name="chat" size={13} /></span>
+				<b>{t('settings.whatsapp')}<NewPill since="2.7" /></b>
+				{#if s.whatsapp.configured}
+					<span class="chip ok">{t('settings.connected')}</span>
+				{:else}
+					<span class="chip off">{t('settings.not_connected')}</span>
+				{/if}
+				{#if !waEditing && !s.whatsapp.configured}
+					<button type="button" class="btn tint push" onclick={waOpen}>{t('settings.connect')}</button>
+				{/if}
+			</div>
+			{#if waEditing}
+				<div class="two">
+					<div class="field">
+						<label for="wa-phone">{t('settings.whatsapp_phone')}</label>
+						<input
+							class="inp"
+							id="wa-phone"
+							name="wa-phone"
+							type="tel"
+							autocomplete="off"
+							spellcheck="false"
+							placeholder="+34644123456"
+							aria-invalid={waPhoneBad ? true : undefined}
+							bind:value={waPhone}
+							bind:this={waInput}
+							oninput={waEdit}
+							onkeydown={waKeyDown}
+						/>
+					</div>
+					<div class="field">
+						<label for="wa-key">{t('settings.whatsapp_apikey')}</label>
+						<input
+							class="inp masked"
+							id="wa-key"
+							name="wa-key"
+							type="text"
+							autocomplete="off"
+							spellcheck="false"
+							data-1p-ignore
+							data-lpignore="true"
+							data-bwignore
+							placeholder={s.whatsapp.apikey_set ? t('settings.token_keep') : '123456'}
+							aria-invalid={waKeyBad ? true : undefined}
+							bind:value={waKey}
+							oninput={waEdit}
+							onkeydown={waKeyDown}
+						/>
+					</div>
+				</div>
+				<p class="help">{t('settings.whatsapp_help')}</p>
+				<div class="inline wrap">
+					<button type="button" class="btn" disabled={!waCanSave} onclick={waCommitNow}>{t('accounts.save')}</button>
+					<button type="button" class="btn ghost" onclick={waCancel}>{t('accounts.cancel')}</button>
+				</div>
+			{:else if s.whatsapp.configured}
+				<div class="two">
+					<div class="field">
+						<label for="wa-phone">{t('settings.whatsapp_phone')}</label>
+						<input class="inp" id="wa-phone" type="text" value={s.whatsapp.phone} readonly />
+					</div>
+					<div class="field">
+						<label for="wa-key">{t('settings.whatsapp_apikey')}</label>
+						<input class="inp" id="wa-key" type="text" value="••••••••" readonly />
+					</div>
+				</div>
+				<div class="inline wrap">
+					<button type="button" class="btn" onclick={waOpen}>{t('settings.change')}</button>
+					<button type="button" class="btn ghost" onclick={waDisconnect}>{t('settings.disconnect')}</button>
+				</div>
+			{/if}
+			{#if waPhoneBad}<span class="feedback bad" role="alert">{t('settings.whatsapp_phone_invalid')}</span>{/if}
+			{#if waKeyBad}<span class="feedback bad" role="alert">{t('settings.whatsapp_apikey_invalid')}</span>{/if}
+			{#if errs.whatsapp}<span class="feedback bad">{t('settings.save_failed')}</span>{/if}
+		</div>
 		<NotifyService id="ntfy" {s} {save} {auto} failed={errs.ntfy} />
 		<NotifyService id="webhook" {s} {save} {auto} failed={errs.webhook_json} />
 	</div>
@@ -422,6 +610,7 @@
 				<small>{anyService ? t('settings.test_notify_sub') : t('settings.test_notify_none')}</small>
 				{#if feedback}<small class:bad={!feedback.ok} role="status">{feedback.text}</small>{/if}
 				{#if tgFeedback}<small class:bad={!tgFeedback.ok} role="status">{tgFeedback.text}</small>{/if}
+				{#if waFeedback}<small class:bad={!waFeedback.ok} role="status">{waFeedback.text}</small>{/if}
 				{#if urlFeedback}<small class:bad={!urlFeedback.ok} role="status">{urlFeedback.text}</small>{/if}
 			</div>
 			{#if anyService}
@@ -431,6 +620,9 @@
 					{/if}
 					{#if s.telegram.configured}
 						<button type="button" class="btn" disabled={tgTesting} onclick={tgSendTest}>{t('settings.test_telegram')}</button>
+					{/if}
+					{#if s.whatsapp.configured}
+						<button type="button" class="btn" disabled={waTesting} onclick={waSendTest}>{t('settings.test_whatsapp')}</button>
 					{/if}
 					{#each URL_SERVICES.filter((id) => s[id].configured) as id (id)}
 						<button type="button" class="btn" disabled={urlTesting} onclick={() => urlSendTest(id)}>{t('settings.test_service', { name: urlServiceName(id) })}</button>
@@ -448,7 +640,7 @@
 			<div class="row ev">
 				<span class="dot {k.tone}" aria-hidden="true"></span>
 				<div class="lbl">
-					<b id="n-{k.key}">{t(k.title)}</b><small>{t(k.sub)}</small>
+					<b id="n-{k.key}">{t(k.title)}{#if k.key === 'campaign'}<NewPill since="2.7" />{/if}</b><small>{t(k.sub)}</small>
 					{#if errs[`notify.${k.key}`]}<small class="bad">{t('settings.save_failed')}</small>{/if}
 				</div>
 				<button
@@ -562,6 +754,9 @@
 	}
 	.telegram {
 		background: #229ed9;
+	}
+	.whatsapp {
+		background: #25d366;
 	}
 	.push {
 		margin-left: auto;

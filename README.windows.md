@@ -27,7 +27,9 @@ cada 15 minutos, separando las campañas en curso de las próximas.
 Los datos se guardan en el volumen Docker `twitch_kick_miner_data`.
 El ejecutable y el ZIP de GitHub no incluyen tus sesiones, cookies ni datos
 personales. Estos datos permanecen en el volumen Docker local y no se suben al
-repositorio ni a la publicación.
+repositorio ni a la publicación. Para hacer copia de seguridad, guarda juntos
+`miner.db` y `master.key`; consulta el apartado de copia de seguridad en
+[configuration.es.md](docs/translations/configuration.es.md).
 
 ## Detener
 

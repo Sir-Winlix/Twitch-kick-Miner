@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -28,8 +29,15 @@ var wsUpgrader = websocket.Upgrader{CheckOrigin: func(*http.Request) bool { retu
 // probe actually sent the expected cadence.
 type kickFakeServer struct {
 	srv       *httptest.Server
+	mu        sync.Mutex
 	typesRecv []string // frame types received FROM the probe
 	pongsRecv int      // "pong" messages the probe receives (sent by this server)
+}
+
+func (f *kickFakeServer) recvTypes() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.typesRecv...)
 }
 
 // newKickFakeWS starts a fake Kick WS server. It:
@@ -76,7 +84,9 @@ func newKickFakeWS(t *testing.T) *kickFakeServer {
 				return
 			}
 			typ, _ := m["type"].(string)
+			f.mu.Lock()
 			f.typesRecv = append(f.typesRecv, typ)
+			f.mu.Unlock()
 		}
 	})
 
@@ -130,9 +140,10 @@ func TestKickProbe_OK(t *testing.T) {
 	assert.False(t, result.CheckedAt.IsZero(), "CheckedAt should be set")
 
 	// The server should have seen at least one channel_handshake from the probe.
-	require.NotEmpty(t, fakeWS.typesRecv, "server should have received frames from the probe")
-	assert.Contains(t, fakeWS.typesRecv, "channel_handshake",
-		"probe must send at least one channel_handshake; received: %v", fakeWS.typesRecv)
+	recv := fakeWS.recvTypes()
+	require.NotEmpty(t, recv, "server should have received frames from the probe")
+	assert.Contains(t, recv, "channel_handshake",
+		"probe must send at least one channel_handshake; received: %v", recv)
 }
 
 // TestKickProbe_ConnFail verifies that KickProbe.Run returns Result{OK: false}

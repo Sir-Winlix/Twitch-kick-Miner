@@ -62,6 +62,16 @@ export function isNtfyToken(v: string): boolean {
 	return /^[A-Za-z0-9_.-]{1,200}$/.test(v);
 }
 
+/** Same rule as the server's ValidWhatsAppPhone: +country code, up to 15 digits. */
+export function isWhatsAppPhone(v: string): boolean {
+	return /^\+[1-9][0-9]{6,14}$/.test(v);
+}
+
+/** Same rule as the server's ValidWhatsAppAPIKey: CallMeBot's key. */
+export function isWhatsAppAPIKey(v: string): boolean {
+	return /^[A-Za-z0-9_-]{1,64}$/.test(v);
+}
+
 /** Same rule as the server's validMentionID: digits only, or empty to turn the mention off. */
 export function isMentionID(v: string): boolean {
 	return v === '' || /^[0-9]{1,20}$/.test(v);

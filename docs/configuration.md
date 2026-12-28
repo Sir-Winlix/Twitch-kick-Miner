@@ -40,6 +40,45 @@ To keep the key outside `./data`, set `GRUB_MASTER_KEY` to the output of
 `docker run --rm ghcr.io/sir-winlix/twitch-kick-miner:latest keygen`. The variable wins
 over the file.
 
+## Backup and restore
+
+Back up `miner.db` and `master.key` together. Without the key the sessions in
+the database cannot be decrypted and every account needs a new login. Stop the
+miner first so SQLite's WAL files are flushed into `miner.db`.
+
+With the `./data` bind mount from `deploy/docker-compose.yml`:
+
+```bash
+docker compose stop miner
+tar czf "miner-backup-$(date +%F).tgz" data
+docker compose start miner
+```
+
+With the `twitch_kick_miner_data` named volume used by the Windows launcher:
+
+```bash
+docker run --rm -v twitch_kick_miner_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/miner-backup.tgz -C /data .
+```
+
+To restore, stop the miner, extract the archive into `./data` (or the named
+volume) so `miner.db` and `master.key` sit side by side, then start it again.
+
+## WhatsApp (CallMeBot)
+
+Settings, Notifications, WhatsApp sends alerts through
+[CallMeBot](https://www.callmebot.com/). Message "I allow callmebot to send me
+messages" to +34 644 51 95 23 on WhatsApp to get a free API key, then enter
+your phone with its country code (like `+34644123456`) and the key. The key is
+saved with the settings and never returned.
+
+Every event the notification switches allow arrives on WhatsApp, claimed drops
+included. **New drop campaign**, on by default, sends one message the first
+time Discover sees a campaign for a game on your lists or chosen games.
+
+CallMeBot is a third-party service: its free tier has a daily message limit,
+and delivery depends on it staying online.
+
 ## JSON webhook
 
 Settings, Notifications, JSON webhook posts each event to your URL as JSON:

@@ -44,6 +44,17 @@ func plainText(event Event, fields map[string]any) (title, body string) {
 		add("Expires", str("expires"))
 		return done(or(str("title"), titleFor(event)))
 
+	case event == EventCampaign:
+		game := str("game")
+		if plat := platformLabel(str("platform")); game != "" && plat != "" {
+			game += " · " + plat
+		}
+		add("", game)
+		add("Campaign", str("campaign"))
+		add("Ends", str("ends"))
+		add("Detail", str("msg"))
+		return done(titleFor(event))
+
 	case str("game") != "" || str("drop") != "":
 		game := str("game")
 		if plat := platformLabel(str("platform")); game != "" && plat != "" {

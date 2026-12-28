@@ -17,6 +17,8 @@ import {
 	minutesLabel,
 	isTelegramChat,
 	isTelegramToken,
+	isWhatsAppAPIKey,
+	isWhatsAppPhone,
 	passwordErrorKey,
 	passwordProblem,
 	sectionFromHash,
@@ -68,6 +70,20 @@ describe('telegram', () => {
 		expect(isTelegramChat('@grub_alerts')).toBe(true);
 		expect(isTelegramChat('@x')).toBe(false);
 		expect(isTelegramChat('chat')).toBe(false);
+	});
+});
+
+describe('whatsapp', () => {
+	it('accepts international phone numbers and CallMeBot keys', () => {
+		expect(isWhatsAppPhone('+34644123456')).toBe(true);
+		expect(isWhatsAppPhone('+14155552671')).toBe(true);
+		expect(isWhatsAppPhone('644123456')).toBe(false);
+		expect(isWhatsAppPhone('+34 644 123 456')).toBe(false);
+		expect(isWhatsAppPhone('+0123456789')).toBe(false);
+		expect(isWhatsAppAPIKey('123456')).toBe(true);
+		expect(isWhatsAppAPIKey('abc_DEF-12')).toBe(true);
+		expect(isWhatsAppAPIKey('key with spaces')).toBe(false);
+		expect(isWhatsAppAPIKey('')).toBe(false);
 	});
 });
 

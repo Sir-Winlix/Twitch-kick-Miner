@@ -28,7 +28,7 @@ Twitch & Kick Miner watches Twitch and Kick streams on the user's accounts so wa
 ## Operating Context
 
 - Runs as a Docker container (image on ghcr.io); Kick sidecars start on demand over the Docker socket.
-- Notifications currently go to Discord (`GRUB_DISCORD_WEBHOOK`); Telegram is planned.
+- Notifications go to Discord (`GRUB_DISCORD_WEBHOOK`), Telegram, WhatsApp (CallMeBot), ntfy and a JSON webhook, configured in Settings or via environment variables.
 - Twitch login is the TV-token flow; the Android device-code flow is blocked by Twitch.
 - Discover refreshes active and upcoming Twitch and Kick campaigns at startup and every 15 minutes. Twitch requires an Android-client account; Kick's campaign catalog is public.
 

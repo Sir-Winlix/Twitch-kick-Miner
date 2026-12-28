@@ -34,7 +34,19 @@ jobs:
         run: go build ./...
 
       - name: Test
-        run: go test ./...
+        run: go test -race ./...
+
+  launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test Windows launcher
+        run: python3 -m unittest discover -s tests -v
 
   web:
     runs-on: ubuntu-latest

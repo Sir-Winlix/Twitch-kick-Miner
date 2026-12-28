@@ -234,6 +234,27 @@ func buildTelegramText(event Event, fields map[string]any) string {
 		return b.String()
 	}
 
+	if event == EventCampaign {
+		line("<b>" + esc(titleFor(event)) + "</b>")
+		if game := str("game"); game != "" {
+			name := game
+			if plat := platformLabel(str("platform")); plat != "" {
+				name = game + " · " + plat
+			}
+			line(esc(name))
+		}
+		if camp := str("campaign"); camp != "" {
+			line("Campaign: " + esc(camp))
+		}
+		if ends := str("ends"); ends != "" {
+			line("Ends: " + esc(ends))
+		}
+		if msg := str("msg"); msg != "" {
+			line("Detail: " + esc(msg))
+		}
+		return b.String()
+	}
+
 	game := str("game")
 	drop := str("drop")
 	if game != "" || drop != "" {

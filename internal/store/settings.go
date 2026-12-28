@@ -23,6 +23,8 @@ const (
 	keyWebhookURL          = "settings:webhook_url"
 	keyNtfyURL             = "settings:ntfy_url"
 	keyNtfyToken           = "settings:ntfy_token"
+	keyWhatsAppPhone       = "settings:whatsapp_phone"
+	keyWhatsAppAPIKey      = "settings:whatsapp_apikey"
 	keyNotifyAvatarURL     = "settings:notify_avatar_url"
 	keyDiscordMentionID    = "settings:discord_mention_id"
 	keyTelegramMentionID   = "settings:telegram_mention_id"
@@ -31,6 +33,7 @@ const (
 	keyNotifyAuth          = "settings:notify_auth"
 	keyNotifyError         = "settings:notify_error"
 	keyNotifyCanary        = "settings:notify_canary"
+	keyNotifyCampaign      = "settings:notify_campaign"
 	keyKickWatchMode       = "settings:kick_watch_mode"
 	keyCanaryTwitchChannel = "settings:canary_twitch_channel"
 	keyCanaryKickChannel   = "settings:canary_kick_channel"
@@ -163,6 +166,35 @@ func (s *Settings) TelegramMentionID(ctx context.Context) (string, error) {
 
 func (s *Settings) SetTelegramMentionID(ctx context.Context, id string) error {
 	return s.setString(ctx, keyTelegramMentionID, strings.TrimSpace(id))
+}
+
+// WhatsAppPhone is the phone number CallMeBot sends alerts to, with country
+// code. Empty means unset.
+func (s *Settings) WhatsAppPhone(ctx context.Context) (string, error) {
+	return s.getString(ctx, keyWhatsAppPhone)
+}
+
+func (s *Settings) SetWhatsAppPhone(ctx context.Context, phone string) error {
+	return s.setString(ctx, keyWhatsAppPhone, strings.TrimSpace(phone))
+}
+
+// WhatsAppAPIKey is the CallMeBot API key for WhatsAppPhone. Empty means unset.
+func (s *Settings) WhatsAppAPIKey(ctx context.Context) (string, error) {
+	return s.getString(ctx, keyWhatsAppAPIKey)
+}
+
+func (s *Settings) SetWhatsAppAPIKey(ctx context.Context, key string) error {
+	return s.setString(ctx, keyWhatsAppAPIKey, strings.TrimSpace(key))
+}
+
+// NotifyCampaign reports whether a new campaign for a mined game is sent.
+// Default on.
+func (s *Settings) NotifyCampaign(ctx context.Context) (bool, error) {
+	return s.boolKey(ctx, keyNotifyCampaign, true)
+}
+
+func (s *Settings) SetNotifyCampaign(ctx context.Context, on bool) error {
+	return s.setBool(ctx, keyNotifyCampaign, on)
 }
 
 // HeartbeatInterval is intentionally NOT a setting. It is locked to 60s in the

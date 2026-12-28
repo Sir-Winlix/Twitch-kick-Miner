@@ -20,10 +20,11 @@ import (
 // Collector ties the runner hooks and claim log to the store and the Board.
 // Every method is safe for concurrent use.
 type Collector struct {
-	Claims  *store.ClaimLog
-	States  *store.DropStates
-	Minutes *store.WatchMinutes
-	Scans   *store.AccountScans
+	Claims         *store.ClaimLog
+	States         *store.DropStates
+	Minutes        *store.WatchMinutes
+	ChannelMinutes *store.ChannelMinutes
+	Scans          *store.AccountScans
 	Chosen  *store.ChosenGames
 	// NeedsLink keeps completed drops refused for a missing link past their
 	// campaign's end. nil = not kept.
@@ -66,10 +67,11 @@ var _ runner.ClaimLog = (*Collector)(nil)
 
 func New(db *sql.DB, q *gen.Queries) *Collector {
 	return &Collector{
-		Claims:    store.NewClaimLog(q),
-		States:    store.NewDropStates(db, q),
-		Minutes:   store.NewWatchMinutes(q),
-		Scans:     store.NewAccountScans(q),
+		Claims:         store.NewClaimLog(q),
+		States:         store.NewDropStates(db, q),
+		Minutes:        store.NewWatchMinutes(q),
+		ChannelMinutes: store.NewChannelMinutes(db),
+		Scans:          store.NewAccountScans(q),
 		Chosen:    store.NewChosenGames(db, q),
 		Board:     NewBoard(),
 		NeedsLink: store.NewNeedsLinkDrops(db, q),
@@ -376,6 +378,24 @@ func (c *Collector) OnBeat(ctx context.Context, accountID string) {
 	day := c.now().In(loc).Format("2006-01-02")
 	if err := c.Minutes.Add(ctx, accountID, day, 1); err != nil {
 		c.logErr("collect: add watch minute failed", accountID, err)
+	}
+}
+
+// OnChannelBeat counts one watched minute on a channel for the day in the
+// configured location. Empty platform or channel is ignored.
+func (c *Collector) OnChannelBeat(ctx context.Context, accountID, platform, channel string) {
+	if c.ChannelMinutes == nil || platform == "" || channel == "" {
+		return
+	}
+	loc := time.Local
+	if c.Loc != nil {
+		if l := c.Loc(); l != nil {
+			loc = l
+		}
+	}
+	day := c.now().In(loc).Format("2006-01-02")
+	if err := c.ChannelMinutes.Add(ctx, accountID, platform, strings.ToLower(channel), day, 1); err != nil {
+		c.logErr("collect: add channel minute failed", accountID, err)
 	}
 }
 

@@ -74,3 +74,6 @@ out/
 # Other agent tool folders
 /.agents/
 /.codex/
+
+# Python bytecode (launcher tests)
+__pycache__/

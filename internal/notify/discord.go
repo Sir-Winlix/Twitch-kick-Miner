@@ -129,6 +129,33 @@ func buildEmbed(event Event, fields map[string]any) map[string]any {
 		return rewardCodeEmbed(embed, str)
 	}
 
+	if event == EventCampaign {
+		embed["title"] = titleFor(event)
+		if game := str("game"); game != "" {
+			name := game
+			if plat := platformLabel(str("platform")); plat != "" {
+				name = game + " · " + plat
+			}
+			embed["author"] = map[string]any{"name": name}
+		}
+		var ef []map[string]any
+		add := func(name, val string) {
+			if val != "" {
+				ef = append(ef, map[string]any{"name": name, "value": val, "inline": true})
+			}
+		}
+		add("Campaign", str("campaign"))
+		add("Ends", str("ends"))
+		if len(ef) > 0 {
+			embed["fields"] = ef
+		}
+		if msg := str("msg"); msg != "" {
+			embed["description"] = msg
+		}
+		embed["footer"] = map[string]any{"text": "GrubDrops"}
+		return embed
+	}
+
 	game := str("game")
 	drop := str("drop")
 
@@ -322,6 +349,8 @@ func titleFor(event Event) string {
 		return "Daily summary"
 	case EventRewardCode:
 		return "Reward code"
+	case EventCampaign:
+		return "New drop campaign"
 	default:
 		return event
 	}

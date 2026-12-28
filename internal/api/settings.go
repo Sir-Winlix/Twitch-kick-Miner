@@ -64,6 +64,14 @@ type settingsNtfy struct {
 	TokenSet   bool   `json:"token_set"`
 }
 
+// settingsWhatsApp is the CallMeBot connection. The API key is never
+// returned; apikey_set reports whether one is saved.
+type settingsWhatsApp struct {
+	Configured bool   `json:"configured"`
+	Phone      string `json:"phone"`
+	APIKeySet  bool   `json:"apikey_set"`
+}
+
 type settingsNotify struct {
 	Claim        bool `json:"claim"`
 	Auth         bool `json:"auth"`
@@ -72,6 +80,7 @@ type settingsNotify struct {
 	Progress     bool `json:"progress"`
 	Canary       bool `json:"canary"`
 	RewardCodes  bool `json:"reward_codes"`
+	Campaign     bool `json:"campaign"`
 }
 
 // settingsProxy is the outbound proxy. URL hides any password.
@@ -119,6 +128,7 @@ type settingsBody struct {
 	Telegram      settingsTelegram `json:"telegram"`
 	Webhook       settingsWebhook  `json:"webhook"`
 	Ntfy          settingsNtfy     `json:"ntfy"`
+	WhatsApp      settingsWhatsApp `json:"whatsapp"`
 	Notify        settingsNotify   `json:"notify"`
 	UpdateAuto    bool             `json:"update_auto"`
 	PriorityMode  string           `json:"priority_mode"`
@@ -395,11 +405,23 @@ func (s *server) loadSettings(ctx context.Context) (settingsBody, error) {
 		}
 		b.Ntfy = settingsNtfy{Configured: true, URLHint: hostHint(ntfy), TokenSet: ntfyToken != ""}
 	}
+	waPhone, err := st.WhatsAppPhone(ctx)
+	if err != nil {
+		return b, err
+	}
+	waKey, err := st.WhatsAppAPIKey(ctx)
+	if err != nil {
+		return b, err
+	}
+	b.WhatsApp = settingsWhatsApp{Configured: waPhone != "" && waKey != "", Phone: waPhone, APIKeySet: waKey != ""}
 	b.Notify.Claim, b.Notify.Progress, b.Notify.Auth, b.Notify.Errors, b.Notify.Canary = st.NotifyKinds(ctx)
 	if b.Notify.DailySummary, err = st.NotifyDailySummary(ctx); err != nil {
 		return b, err
 	}
 	if b.Notify.RewardCodes, err = st.NotifyRewardCodes(ctx); err != nil {
+		return b, err
+	}
+	if b.Notify.Campaign, err = st.NotifyCampaign(ctx); err != nil {
 		return b, err
 	}
 	b.UpdateAuto, err = st.UpdateAuto(ctx)
@@ -438,7 +460,11 @@ type settingsPut struct {
 	Ntfy       json.RawMessage `json:"ntfy"`
 	NtfyURL    *string         `json:"ntfy_url"`
 	NtfyToken  *string         `json:"ntfy_token"`
-	Notify     *struct {
+	// WhatsApp is accepted so a client can send the GET body back. Ignored.
+	WhatsApp       json.RawMessage `json:"whatsapp"`
+	WhatsAppPhone  *string         `json:"whatsapp_phone"`
+	WhatsAppAPIKey *string         `json:"whatsapp_apikey"`
+	Notify         *struct {
 		Claim        *bool `json:"claim"`
 		Auth         *bool `json:"auth"`
 		Errors       *bool `json:"errors"`
@@ -446,6 +472,7 @@ type settingsPut struct {
 		Progress     *bool `json:"progress"`
 		Canary       *bool `json:"canary"`
 		RewardCodes  *bool `json:"reward_codes"`
+		Campaign     *bool `json:"campaign"`
 	} `json:"notify"`
 	UpdateAuto      *bool `json:"update_auto"`
 	ScanIntervalMin *int  `json:"scan_interval_min"`
@@ -554,6 +581,12 @@ func validOptional(re *regexp.Regexp, v string) bool {
 	return v == "" || re.MatchString(v)
 }
 
+// validOptionalFn is validOptional for a checker that is not a regexp.
+func validOptionalFn(ok func(string) bool, v string) bool {
+	v = strings.TrimSpace(v)
+	return v == "" || ok(v)
+}
+
 func (s *server) putSettings(w http.ResponseWriter, r *http.Request) {
 	var req settingsPut
 	if !readJSON(w, r, &req) {
@@ -571,6 +604,8 @@ func (s *server) putSettings(w http.ResponseWriter, r *http.Request) {
 		(req.WebhookURL == nil || validHTTPURL(*req.WebhookURL)) &&
 		(req.NtfyURL == nil || validNtfyURL(*req.NtfyURL)) &&
 		(req.NtfyToken == nil || validOptional(ntfyTokenRe, *req.NtfyToken)) &&
+		(req.WhatsAppPhone == nil || validOptionalFn(notify.ValidWhatsAppPhone, *req.WhatsAppPhone)) &&
+		(req.WhatsAppAPIKey == nil || validOptionalFn(notify.ValidWhatsAppAPIKey, *req.WhatsAppAPIKey)) &&
 		(req.ScanIntervalMin == nil || slices.Contains(store.ScanIntervals, *req.ScanIntervalMin)) &&
 		(req.ProxyURL == nil || validProxy(*req.ProxyURL)) &&
 		(req.KickWatchMode == nil || oneOf(*req.KickWatchMode, store.KickWatchModeBrowser, store.KickWatchModeWS, store.KickWatchModeAuto)) &&
@@ -726,6 +761,9 @@ func (s *server) applySettings(ctx context.Context, req settingsPut, sleep store
 	if err := applyNtfy(ctx, st, req); err != nil {
 		return err
 	}
+	if err := applyWhatsApp(ctx, st, req); err != nil {
+		return err
+	}
 	if n := req.Notify; n != nil && (n.Claim != nil || n.Auth != nil || n.Errors != nil || n.Progress != nil || n.Canary != nil) {
 		claim, progress, auth, errs, canary := st.NotifyKinds(ctx)
 		if n.Claim != nil {
@@ -754,6 +792,11 @@ func (s *server) applySettings(ctx context.Context, req settingsPut, sleep store
 	}
 	if n := req.Notify; n != nil && n.RewardCodes != nil {
 		if err := st.SetNotifyRewardCodes(ctx, *n.RewardCodes); err != nil {
+			return err
+		}
+	}
+	if n := req.Notify; n != nil && n.Campaign != nil {
+		if err := st.SetNotifyCampaign(ctx, *n.Campaign); err != nil {
 			return err
 		}
 	}
@@ -801,6 +844,32 @@ func applyNtfy(ctx context.Context, st *store.Settings, req settingsPut) error {
 	}
 	if req.NtfyURL != nil {
 		return st.SetNtfyURL(ctx, *req.NtfyURL)
+	}
+	return nil
+}
+
+// applyWhatsApp saves the phone and CallMeBot API key. A new phone number
+// drops the saved key unless the request brings one, since a key belongs to
+// the number CallMeBot issued it for.
+func applyWhatsApp(ctx context.Context, st *store.Settings, req settingsPut) error {
+	key := req.WhatsAppAPIKey
+	if req.WhatsAppPhone != nil {
+		old, err := st.WhatsAppPhone(ctx)
+		if err != nil {
+			return err
+		}
+		if key == nil && strings.TrimSpace(*req.WhatsAppPhone) != strings.TrimSpace(old) {
+			none := ""
+			key = &none
+		}
+	}
+	if key != nil {
+		if err := st.SetWhatsAppAPIKey(ctx, *key); err != nil {
+			return err
+		}
+	}
+	if req.WhatsAppPhone != nil {
+		return st.SetWhatsAppPhone(ctx, *req.WhatsAppPhone)
 	}
 	return nil
 }
@@ -920,7 +989,7 @@ func (s *server) applyEngineSettings(ctx context.Context, req settingsPut) error
 func (s *server) notifyTest(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	target := r.URL.Query().Get("target")
-	if target != "" && !oneOf(target, notify.TargetDiscord, notify.TargetTelegram, notify.TargetWebhook, notify.TargetNtfy) {
+	if target != "" && !oneOf(target, notify.TargetDiscord, notify.TargetTelegram, notify.TargetWebhook, notify.TargetNtfy, notify.TargetWhatsApp) {
 		writeErr(w, http.StatusBadRequest, "bad_request")
 		return
 	}
@@ -944,11 +1013,22 @@ func (s *server) notifyTest(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, "internal")
 		return
 	}
+	waPhone, err := s.d.Settings.WhatsAppPhone(ctx)
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, "internal")
+		return
+	}
+	waKey, err := s.d.Settings.WhatsAppAPIKey(ctx)
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, "internal")
+		return
+	}
 	on := map[string]bool{
 		notify.TargetDiscord:  hook != "" || s.d.WebhookFallback != "",
 		notify.TargetTelegram: token != "" && chat != "",
 		notify.TargetWebhook:  webhook != "",
 		notify.TargetNtfy:     ntfy != "",
+		notify.TargetWhatsApp: waPhone != "" && waKey != "",
 	}
 	configured := on[target]
 	if target == "" {

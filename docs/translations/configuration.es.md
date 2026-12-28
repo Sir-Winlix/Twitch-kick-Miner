@@ -41,6 +41,47 @@ junto con la base de datos. Para tener la clave fuera de `./data`, pon en
 `docker run --rm ghcr.io/sir-winlix/twitch-kick-miner:latest keygen`. La variable tiene
 prioridad sobre el archivo.
 
+## Copia de seguridad y restauración
+
+Copia `miner.db` y `master.key` juntos. Sin la clave, las sesiones guardadas en
+la base de datos no se pueden descifrar y cada cuenta necesita un inicio de
+sesión nuevo. Detén el minero antes de copiar para que SQLite vuelque sus
+archivos WAL en `miner.db`.
+
+Con el montaje `./data` de `deploy/docker-compose.yml`:
+
+```bash
+docker compose stop miner
+tar czf "miner-backup-$(date +%F).tgz" data
+docker compose start miner
+```
+
+Con el volumen `twitch_kick_miner_data` que usa el lanzador de Windows:
+
+```bash
+docker run --rm -v twitch_kick_miner_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/miner-backup.tgz -C /data .
+```
+
+Para restaurar, detén el minero, extrae el archivo en `./data` (o en el volumen)
+de modo que `miner.db` y `master.key` queden juntos y vuelve a iniciarlo.
+
+## WhatsApp (CallMeBot)
+
+Ajustes, Notificaciones, WhatsApp envía avisos mediante
+[CallMeBot](https://www.callmebot.com/). Envía el mensaje «I allow callmebot to
+send me messages» al +34 644 51 95 23 por WhatsApp para conseguir una clave API
+gratuita y escribe tu teléfono con prefijo de país (como `+34644123456`) y la
+clave. La clave se guarda con los ajustes y nunca se devuelve.
+
+Recibirás por WhatsApp los eventos que permitan los interruptores de
+notificaciones, incluidos los drops reclamados. **Nueva campaña de drop**, que
+viene activada, envía un mensaje la primera vez que Descubrir ve una campaña
+de un juego de tus listas o juegos elegidos.
+
+CallMeBot es un servicio de terceros: su plan gratuito tiene un límite diario
+de mensajes y la entrega depende de que siga funcionando.
+
 ## Webhook JSON
 
 Ajustes, Notificaciones, Webhook JSON envía cada evento a tu URL como JSON:

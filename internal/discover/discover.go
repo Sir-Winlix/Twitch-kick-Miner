@@ -58,6 +58,9 @@ type Service struct {
 	ErrTTL     time.Duration
 	MinRefresh time.Duration
 	Now        func() time.Time
+	// OnRefresh, when set, is called by Run after every fetch it makes,
+	// including the first one. It must not block: Run waits for it.
+	OnRefresh func(Snapshot)
 
 	mu   sync.Mutex // held across a fetch, so callers share it
 	snap atomic.Pointer[Snapshot]
@@ -124,7 +127,7 @@ func (s *Service) Run(ctx context.Context, interval time.Duration) {
 	if interval <= 0 {
 		interval = DefaultTTL
 	}
-	s.Get(ctx, false)
+	s.afterRefresh(s.Get(ctx, false))
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	for {
@@ -132,8 +135,14 @@ func (s *Service) Run(ctx context.Context, interval time.Duration) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			s.Get(context.WithoutCancel(ctx), true)
+			s.afterRefresh(s.Get(context.WithoutCancel(ctx), true))
 		}
+	}
+}
+
+func (s *Service) afterRefresh(snap Snapshot) {
+	if s.OnRefresh != nil {
+		s.OnRefresh(snap)
 	}
 }
 

@@ -104,6 +104,8 @@ func ntfyTags(event Event) []string {
 		return []string{"bar_chart"}
 	case EventRewardCode:
 		return []string{"gift"}
+	case EventCampaign:
+		return []string{"loudspeaker"}
 	}
 	if IsAlert(event) {
 		return []string{"warning"}

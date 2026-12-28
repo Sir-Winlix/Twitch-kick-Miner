@@ -4,6 +4,21 @@ All notable changes to GrubDrops.
 
 ## [Unreleased]
 
+### Added
+
+- **WhatsApp notifications through CallMeBot.** Settings → Notifications takes a phone number with country code and the CallMeBot API key. Claimed drops and the other enabled events arrive there, and the API key is never returned. Also new in the same panel: **New drop campaign**, on by default, sends one message the first time Discover sees a campaign for a game on the user's lists or chosen games. `GET /api/settings` gains `whatsapp` (`configured`, `phone`, `apikey_set`) and `notify.campaign`; `PUT` takes `whatsapp_phone`, `whatsapp_apikey` and `notify.campaign`, and `notify-test` accepts `target=whatsapp`. See [configuration.md](configuration.md#whatsapp-callmebot).
+- **Backup and restore steps** in [configuration.md](configuration.md#backup-and-restore) and its translations, covering `miner.db` and `master.key` for both the `./data` bind mount and the Windows launcher's named volume.
+- **Windows launcher tests** in `tests/`, run by a new CI job.
+
+### Changed
+
+- **The Go tests run with `-race`** in CI.
+- **`PRODUCT.md` lists the notification channels that ship** (Discord, Telegram, ntfy, JSON webhook) instead of calling Telegram planned.
+
+### Fixed
+
+- **Data race in the Kick canary test** (`internal/canary/kick_test.go`): the fake WebSocket server now guards received frame types with a mutex, so `go test -race` passes.
+
 ## [2.6.0] — 2026-12-23
 
 ### Added

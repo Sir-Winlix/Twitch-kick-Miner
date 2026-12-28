@@ -90,7 +90,7 @@ func TestSettings_GetMasksWebhook(t *testing.T) {
 	assert.Equal(t, "dark", got["theme"])
 	assert.Equal(t, true, got["update_auto"])
 	assert.Equal(t, "ordered", got["priority_mode"])
-	assert.Equal(t, map[string]any{"claim": true, "auth": false, "errors": true, "daily_summary": false, "progress": false, "canary": false, "reward_codes": true}, got["notify"])
+	assert.Equal(t, map[string]any{"claim": true, "auth": false, "errors": true, "daily_summary": false, "progress": false, "canary": false, "reward_codes": true, "campaign": true}, got["notify"])
 }
 
 func TestSettings_PutPartial(t *testing.T) {

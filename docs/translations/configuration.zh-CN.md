@@ -36,6 +36,35 @@
 
 首次启动时，挖矿程序会在 `miner.db` 旁创建 `master.key`，之后一直复用。它用于加密保存的会话，请和数据库一起备份。如果想把密钥放在 `./data` 之外，把 `docker run --rm ghcr.io/grubdrops/grubdrops:latest keygen` 的输出设为 `GRUB_MASTER_KEY`，该变量优先于文件。
 
+## 备份与恢复
+
+请将 `miner.db` 和 `master.key` 一起备份。没有密钥，数据库中的会话无法解密，每个账号都需要重新登录。请先停止挖矿程序，以便 SQLite 将 WAL 文件写回 `miner.db`。
+
+使用 `deploy/docker-compose.yml` 中的 `./data` 绑定挂载时：
+
+```bash
+docker compose stop miner
+tar czf "miner-backup-$(date +%F).tgz" data
+docker compose start miner
+```
+
+使用 Windows 启动器创建的 `twitch_kick_miner_data` 命名卷时：
+
+```bash
+docker run --rm -v twitch_kick_miner_data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/miner-backup.tgz -C /data .
+```
+
+恢复时，先停止挖矿程序，将归档解压到 `./data`（或命名卷）中，使 `miner.db` 与 `master.key` 位于同一目录，然后重新启动。
+
+## WhatsApp (CallMeBot)
+
+设置 > 通知 > WhatsApp 通过 [CallMeBot](https://www.callmebot.com/) 发送提醒。在 WhatsApp 向 +34 644 51 95 23 发送“I allow callmebot to send me messages”以获取免费 API 密钥，然后输入带国家代码的电话号码（例如 `+34644123456`）和密钥。密钥保存在设置中，永远不会返回。
+
+通知开关允许的所有事件都会通过 WhatsApp 发送，包括已领取的掉落。**新掉落活动**默认开启，首次在发现页看到您列表中或已选游戏的活动时发送一条消息。
+
+CallMeBot 是第三方服务：免费套餐有每日消息数量限制，投递取决于其是否保持在线。
+
 ## JSON Webhook
 
 设置 > 通知 > JSON Webhook 会将每个事件以 JSON 发送到你的地址：

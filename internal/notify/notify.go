@@ -25,6 +25,10 @@ const (
 	// account_label, code, redeem_url and expires. The code is a secret:
 	// notifiers send it but never log it.
 	EventRewardCode Event = "reward_code"
+	// EventCampaign fires when Discover finds a campaign for a game the
+	// user mines. The fields carry platform, game, campaign and, when the
+	// platform gives it, ends (YYYY-MM-DD).
+	EventCampaign Event = "campaign"
 )
 
 // SecretFields are field names whose values must never be written to logs.

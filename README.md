@@ -45,7 +45,7 @@ guarda todos los datos en un único archivo SQLite.
 - **Puntos del canal.** Cada cuenta puede minar solo drops, drops y puntos, o solo puntos. Las cuentas de Twitch reclaman el cofre de bonificación y la página Puntos muestra los saldos de Twitch y Kick.
 - **Funciones adicionales de Twitch.** Sigue raids, mantén rachas de visualización, mira un segundo canal para obtener puntos y recoge códigos de recompensa.
 - **Horario de descanso.** Pausa todas las cuentas cada noche durante el intervalo que elijas, según tu zona horaria.
-- **Notificaciones e inicio de sesión.** Recibe avisos mediante Discord, Telegram, ntfy o webhook JSON, un resumen diario y configura el inicio de sesión único OIDC opcional. Incluye un asistente de configuración inicial.
+- **Notificaciones e inicio de sesión.** Recibe avisos mediante Discord, Telegram, WhatsApp, ntfy o webhook JSON, un resumen diario y configura el inicio de sesión único OIDC opcional. Incluye un asistente de configuración inicial.
 - **Recompensa diaria de Kick (experimental y desactivada por defecto).** Kick podría bloquear las cuentas que automaticen esta acción; actívala bajo tu propia responsabilidad.
 
 ## Inicio rápido

@@ -484,7 +484,9 @@ export interface Settings {
 	webhook: { configured: boolean; url_hint: string };
 	/** url_hint hides the topic, which works like a password. */
 	ntfy: { configured: boolean; url_hint: string; token_set: boolean };
-	notify: { claim: boolean; auth: boolean; errors: boolean; daily_summary: boolean; progress: boolean; canary: boolean; reward_codes: boolean };
+	/** WhatsApp through CallMeBot. The API key is never returned. */
+	whatsapp: { configured: boolean; phone: string; apikey_set: boolean };
+	notify: { claim: boolean; auth: boolean; errors: boolean; daily_summary: boolean; progress: boolean; canary: boolean; reward_codes: boolean; campaign: boolean };
 	update_auto: boolean;
 	/** ordered mines games in list order; ending_soonest mines the campaign that ends first. */
 	priority_mode: 'ordered' | 'ending_soonest';
@@ -582,6 +584,8 @@ export interface SettingsPatch {
 	/** Empty disconnects. Another server drops the saved token. */
 	ntfy_url?: string;
 	ntfy_token?: string;
+	whatsapp_phone?: string;
+	whatsapp_apikey?: string;
 }
 
 export type HealthEventKind = 'claim' | 'progress' | 'state' | 'discovery' | 'error' | 'auth' | 'info';

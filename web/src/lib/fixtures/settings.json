@@ -22,12 +22,18 @@
 		"url_hint": "",
 		"token_set": false
 	},
+	"whatsapp": {
+		"configured": false,
+		"phone": "",
+		"apikey_set": false
+	},
 	"notify": {
 		"claim": true,
 		"auth": true,
 		"errors": false,
 		"daily_summary": true,
-		"reward_codes": true
+		"reward_codes": true,
+		"campaign": true
 	},
 	"update_auto": true,
 	"sleep": {

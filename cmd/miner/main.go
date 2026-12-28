@@ -23,6 +23,7 @@ import (
 	"github.com/grubdrops/grubdrops/internal/auth/browser"
 	"github.com/grubdrops/grubdrops/internal/auth/oidc"
 	"github.com/grubdrops/grubdrops/internal/authcheck"
+	"github.com/grubdrops/grubdrops/internal/campaignalert"
 	"github.com/grubdrops/grubdrops/internal/canary"
 	"github.com/grubdrops/grubdrops/internal/collect"
 	"github.com/grubdrops/grubdrops/internal/config"
@@ -290,6 +291,7 @@ func run(ctx context.Context) error {
 		claim, progress, auth, errs, canaryOn := settingsStore.NotifyKinds(ctx)
 		dailySummary, _ := settingsStore.NotifyDailySummary(ctx)
 		rewardCodesOn, _ := settingsStore.NotifyRewardCodes(ctx)
+		campaignsOn, _ := settingsStore.NotifyCampaign(ctx)
 		filter := &notify.VerbosityFilter{Allow: map[string]bool{
 			notify.EventClaim:      claim,
 			notify.EventProgress:   progress,
@@ -299,6 +301,7 @@ func run(ctx context.Context) error {
 			notify.EventSummary:    dailySummary,
 			notify.EventState:      false,
 			notify.EventRewardCode: rewardCodesOn,
+			notify.EventCampaign:   campaignsOn,
 			// Manual "send test" always delivers, regardless of toggles.
 			notify.EventTest: true,
 		}}
@@ -334,6 +337,11 @@ func run(ctx context.Context) error {
 		if u, _ := settingsStore.NtfyURL(ctx); u != "" {
 			token, _ := settingsStore.NtfyToken(ctx)
 			multi.Targets = append(multi.Targets, notify.Named{Name: notify.TargetNtfy, Notifier: notify.NewNtfy(u, token, filter, proxyTransport)})
+		}
+		if phone, _ := settingsStore.WhatsAppPhone(ctx); phone != "" {
+			if key, _ := settingsStore.WhatsAppAPIKey(ctx); key != "" {
+				multi.Targets = append(multi.Targets, notify.Named{Name: notify.TargetWhatsApp, Notifier: notify.NewWhatsApp(phone, key, filter, proxyTransport)})
+			}
 		}
 		if len(multi.Targets) == 0 {
 			return &notify.NoopNotifier{Logger: logger}
@@ -456,6 +464,8 @@ func run(ctx context.Context) error {
 		discover.Source{Platform: "kick", Timeout: 30 * time.Second,
 			Fetch: discover.KickFetcher(q.ListAllAccounts, sessions.Get, kickBackend.Catalog)},
 	)
+	campaignMonitor := campaignalert.New(notifier, store.NewChosenGames(db, q), settingsStore.NotifyCampaign, logger)
+	discoverSvc.OnRefresh = func(snap discover.Snapshot) { campaignMonitor.Observe(ctx, snap) }
 	bg.Go(func() { discoverSvc.Run(ctx, discover.DefaultTTL) })
 
 	collector := collect.New(db, q)

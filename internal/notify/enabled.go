@@ -39,6 +39,11 @@ func (t *TelegramBot) Enabled(_ context.Context, event Event) bool {
 	return t.Filter.allows(event)
 }
 
+// Enabled reports whether the filter lets event through.
+func (w *WhatsApp) Enabled(_ context.Context, event Event) bool {
+	return w.Filter.allows(event)
+}
+
 // Enabled reports whether any target, or the one set with WithTarget,
 // would deliver event.
 func (m *Multi) Enabled(ctx context.Context, event Event) bool {

@@ -12,6 +12,7 @@ const (
 	TargetTelegram = "telegram"
 	TargetWebhook  = "webhook"
 	TargetNtfy     = "ntfy"
+	TargetWhatsApp = "whatsapp"
 )
 
 // Named pairs a notifier with its target name.
