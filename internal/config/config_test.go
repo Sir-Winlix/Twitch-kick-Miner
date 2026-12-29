@@ -36,6 +36,21 @@ func TestLoad_OIDCDisabledWhenPartial(t *testing.T) {
 	require.False(t, cfg.OIDCEnabled())
 }
 
+func TestLoad_TwitchBrowserDefault(t *testing.T) {
+	t.Setenv("GRUB_MASTER_KEY", "AGE-SECRET-KEY-1XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX0")
+	cfg, err := Load()
+	require.NoError(t, err)
+	require.False(t, cfg.TwitchBrowser)
+}
+
+func TestLoad_TwitchBrowserEnabled(t *testing.T) {
+	t.Setenv("GRUB_MASTER_KEY", "AGE-SECRET-KEY-1XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX0")
+	t.Setenv("GRUB_TWITCH_BROWSER", "1")
+	cfg, err := Load()
+	require.NoError(t, err)
+	require.True(t, cfg.TwitchBrowser)
+}
+
 func TestSplitList(t *testing.T) {
 	require.Nil(t, splitList(""))
 	require.Equal(t, []string{"a", "b"}, splitList(" a , b "))

@@ -14,6 +14,7 @@
 		{ href: '/games', key: 'nav.games' },
 		{ href: '/points', key: 'nav.points' },
 		{ href: '/inventory', key: 'nav.inventory' },
+		{ href: '/steam', key: 'nav.steam' },
 		{ href: '/settings', key: 'nav.settings' }
 	];
 	const on = (href: string) =>

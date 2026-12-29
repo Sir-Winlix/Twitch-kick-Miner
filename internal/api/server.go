@@ -48,6 +48,10 @@ type Deps struct {
 	Now          func() time.Time                    // nil = time.Now
 	UpdateStatus func(current string) (bool, string) // nil = no update known
 
+	// Steam integration (optional).
+	SteamAPIKey      string
+	SteamCallbackURL string
+
 	// Games.
 	Chosen *store.ChosenGames
 	// Lists holds the named game lists and each account's list and skips;
@@ -170,6 +174,7 @@ func (s *server) handler() http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(s.d.Session.LoadAndSave)
 		r.Route("/auth/oidc", s.routesOIDC)
+		r.Route("/auth/steam", s.routesSteam)
 		r.Mount("/api", s.api)
 	})
 
@@ -179,6 +184,7 @@ func (s *server) handler() http.Handler {
 	}
 	r.Get("/rewards", toInventory)
 	r.Get("/drops", toInventory)
+	r.Get("/steam", s.steamPage)
 
 	r.NotFound(s.spa())
 	return r
@@ -206,6 +212,7 @@ func (s *server) routesProtected(r chi.Router) {
 	s.routesNeedsLink(r)
 	s.routesNotifications(r)
 	s.routesCampaigns(r)
+	s.routesSteamAPI(r)
 	s.routesDiscover(r)
 	s.routesClaims(r)
 	s.routesAccounts(r)
@@ -277,4 +284,19 @@ func (s *server) spa() http.HandlerFunc {
 		r2.URL.Path = "/"
 		files.ServeHTTP(w, r2)
 	}
+}
+
+// steamPage serves a minimal Steam library/drops page.
+// steamPage serves a minimal Steam library/drops page.
+func (s *server) steamPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	html := `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Steam Drops · GrubDrops</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0f0f11;color:#eee}a{color:#66b2ff}.container{max-width:700px;margin:40px auto;padding:0 20px}.card{background:#1a1a1e;border:1px solid #333;border-radius:12px;padding:24px;margin:20px 0}.btn{background:#1b2838;border:1px solid #2a475e;color:#fff;padding:10px 18px;border-radius:6px;cursor:pointer;font-weight:600}.btn:hover{border-color:#3a6b8c}.btn:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.game{background:#111;border:1px solid #222;border-radius:8px;padding:10px}.game h3{margin:0 0 6px;font-size:14px}.game p{margin:0;color:#888;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.badge{background:#2a475e;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px}.hidden{display:none}.err{color:#ff6b6b;margin:10px 0}.ok{color:#6bff8b;margin:10px 0}</style></head>
+<body><div class="container"><h1>Steam Drops</h1><div id="status" class="hidden"></div>
+<div class="card"><h2>Vincular cuenta de Steam</h2><p>Inicia sesión con Steam para ver tu biblioteca y los juegos con Drops activos.</p><button class="btn" id="btnLogin">Conectar Steam</button></div>
+<div class="card" id="cardLibrary" style="display:none"><h2>Tu biblioteca <span id="steamId" class="badge"></span></h2><div id="dropsList" class="grid"></div><div class="row"><strong id="dropsCount">0 juegos con Drops</strong><button class="btn" id="btnAddAll">Añadir todos a minería</button></div></div></div>
+<script>async function load(){const res=await fetch('/api/steam/library');const data=await res.json();const status=document.getElementById('status');const card=document.getElementById('cardLibrary');const login=document.getElementById('btnLogin');if(!data.linked){status.className='hidden';card.style.display='none';login.style.display='inline-block';return}document.getElementById('steamId').textContent=data.steam_id64;login.style.display='none';card.style.display='block';const grid=document.getElementById('dropsList');grid.innerHTML='';const dres=await fetch('/api/steam/drops');const drops=await dres.json();const games=drops.games||[];document.getElementById('dropsCount').textContent=games.length+' juegos con Drops';for(const g of games){const el=document.createElement('div');el.className='game';el.dataset.appid=g.app_id;el.dataset.name=g.name;el.innerHTML='<h3>'+g.name+'</h3><p>AppID: '+g.app_id+'</p><div class="row"><span class="badge">Drops activos</span><button class="btn" onclick="addGame(this.parentElement.parentElement.dataset.appid,this.parentElement.parentElement.dataset.name)">Añadir</button></div>';grid.appendChild(el)}}async function addGame(appId,name){const res=await fetch('/api/steam/add/'+appId,{method:'POST'});const data=await res.json();const status=document.getElementById('status');status.className=data.added?'ok':'err';status.textContent=data.added?('Añadido: '+name):(data.error||'Error');setTimeout(()=>{status.className='hidden'},3000)}document.getElementById('btnLogin').onclick=()=>location.href='/auth/steam/login';document.getElementById('btnAddAll').onclick=async()=>{const res=await fetch('/api/steam/drops');const data=await res.json();for(const g of data.games||[]){await addGame(g.app_id,g.name)}};load();</script></body></html>`
+	w.Write([]byte(html))
 }

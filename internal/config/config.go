@@ -49,6 +49,15 @@ type Config struct {
 	OIDCProviderName  string
 	OIDCAllowedEmails []string
 	OIDCAllowedGroups []string
+
+	// Steam Web API key for GetOwnedGames (https://steamcommunity.com/dev/apikey).
+	SteamAPIKey string
+	// SteamCallbackURL is the public URL of your /auth/steam/callback route.
+	SteamCallbackURL string
+
+	// TwitchBrowser routes Twitch accrual through the Chrome sidecar instead of
+	// the direct Android device-code HTTP backend. Defaults to false.
+	TwitchBrowser bool
 }
 
 func Load() (Config, error) {
@@ -86,6 +95,9 @@ func Load() (Config, error) {
 	cfg.OIDCProviderName = getenv("GRUB_OIDC_PROVIDER_NAME", "SSO")
 	cfg.OIDCAllowedEmails = splitList(os.Getenv("GRUB_OIDC_ALLOWED_EMAILS"))
 	cfg.OIDCAllowedGroups = splitList(os.Getenv("GRUB_OIDC_ALLOWED_GROUPS"))
+	cfg.SteamAPIKey = os.Getenv("GRUB_STEAM_API_KEY")
+	cfg.SteamCallbackURL = os.Getenv("GRUB_STEAM_CALLBACK_URL")
+	cfg.TwitchBrowser = parseBool(os.Getenv("GRUB_TWITCH_BROWSER"))
 	// Timezone: TZ env var → time.Local (Docker-style).
 	cfg.Location = time.UTC
 	if tz := os.Getenv("TZ"); tz != "" {
@@ -115,6 +127,11 @@ func getenv(k, d string) string {
 func (c Config) OIDCEnabled() bool {
 	return c.OIDCIssuer != "" && c.OIDCClientID != "" &&
 		c.OIDCClientSecret != "" && c.OIDCRedirectURL != ""
+}
+
+// SteamEnabled reports whether Steam integration is configured.
+func (c Config) SteamEnabled() bool {
+	return c.SteamAPIKey != "" && c.SteamCallbackURL != ""
 }
 
 // splitList parses a comma-separated env value into a trimmed, non-empty slice.

@@ -25,7 +25,7 @@ type Collector struct {
 	Minutes        *store.WatchMinutes
 	ChannelMinutes *store.ChannelMinutes
 	Scans          *store.AccountScans
-	Chosen  *store.ChosenGames
+	Chosen         *store.ChosenGames
 	// NeedsLink keeps completed drops refused for a missing link past their
 	// campaign's end. nil = not kept.
 	NeedsLink *store.NeedsLinkDrops
@@ -72,11 +72,11 @@ func New(db *sql.DB, q *gen.Queries) *Collector {
 		Minutes:        store.NewWatchMinutes(q),
 		ChannelMinutes: store.NewChannelMinutes(db),
 		Scans:          store.NewAccountScans(q),
-		Chosen:    store.NewChosenGames(db, q),
-		Board:     NewBoard(),
-		NeedsLink: store.NewNeedsLinkDrops(db, q),
-		last:      map[string]map[string]store.DropState{},
-		idTried:   map[string]time.Time{},
+		Chosen:         store.NewChosenGames(db, q),
+		Board:          NewBoard(),
+		NeedsLink:      store.NewNeedsLinkDrops(db, q),
+		last:           map[string]map[string]store.DropState{},
+		idTried:        map[string]time.Time{},
 	}
 }
 

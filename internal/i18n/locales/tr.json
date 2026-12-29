@@ -34,6 +34,7 @@
   "nav.discover": "Keşfet",
   "nav.inventory": "Envanter",
   "nav.settings": "Ayarlar",
+  "nav.steam": "Steam",
   "status.offline": "Miner çevrimdışı",
   "status.not_set_up": "Kurulmadı",
   "status.mining.one": "Madencilik · {m} / {n} hesap",

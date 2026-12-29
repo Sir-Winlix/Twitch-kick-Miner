@@ -175,7 +175,7 @@ func run(ctx context.Context) error {
 
 	var browserClient *browser.Client
 	var kickBackend *kick.Backend
-	twitchBrowserEnabled := os.Getenv("GRUB_TWITCH_BROWSER") == "1"
+	twitchBrowserEnabled := cfg.TwitchBrowser
 	if len(cfg.BrowserURLs) > 0 {
 		bc, err := browser.Dial(cfg.BrowserURLs[0])
 		if err != nil {
@@ -693,6 +693,10 @@ func run(ctx context.Context) error {
 		KickSidecars: kickSidecarLister(kickBackend),
 		RunCanary:    canaryRunner.RunOnce,
 		Update:       updateChecker,
+
+		// Steam integration (optional).
+		SteamAPIKey:      cfg.SteamAPIKey,
+		SteamCallbackURL: cfg.SteamCallbackURL,
 	}
 
 	srv := &http.Server{

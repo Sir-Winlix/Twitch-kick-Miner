@@ -34,6 +34,7 @@
   "nav.discover": "发现",
   "nav.inventory": "库存",
   "nav.settings": "设置",
+  "nav.steam": "Steam",
   "status.offline": "矿工离线",
   "status.not_set_up": "未设置",
   "status.mining.one": "挖矿中 · {m}/{n} 个账号",

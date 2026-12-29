@@ -34,6 +34,7 @@
   "nav.discover": "Discover",
   "nav.inventory": "Inventory",
   "nav.settings": "Settings",
+  "nav.steam": "Steam",
   "status.offline": "Miner offline",
   "status.not_set_up": "Not set up",
   "status.mining.one": "Mining · {m} of {n} account",

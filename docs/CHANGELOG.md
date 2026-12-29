@@ -6,6 +6,7 @@ All notable changes to GrubDrops.
 
 ### Added
 
+- **Steam drops.** Link your Steam account via OpenID (Settings → Steam), see which of your owned games have active Twitch Drops, and add them to mining individually or all at once with one button. Configured with `GRUB_STEAM_API_KEY` and `GRUB_STEAM_CALLBACK_URL`; routes `/auth/steam/*` and `/api/steam/*`. Known Drops appIDs live in `internal/steam/drops.go` and should be maintained as campaigns come and go.
 - **WhatsApp notifications through CallMeBot.** Settings → Notifications takes a phone number with country code and the CallMeBot API key. Claimed drops and the other enabled events arrive there, and the API key is never returned. Also new in the same panel: **New drop campaign**, on by default, sends one message the first time Discover sees a campaign for a game on the user's lists or chosen games. `GET /api/settings` gains `whatsapp` (`configured`, `phone`, `apikey_set`) and `notify.campaign`; `PUT` takes `whatsapp_phone`, `whatsapp_apikey` and `notify.campaign`, and `notify-test` accepts `target=whatsapp`. See [configuration.md](configuration.md#whatsapp-callmebot).
 - **Backup and restore steps** in [configuration.md](configuration.md#backup-and-restore) and its translations, covering `miner.db` and `master.key` for both the `./data` bind mount and the Windows launcher's named volume.
 - **Windows launcher tests** in `tests/`, run by a new CI job.
